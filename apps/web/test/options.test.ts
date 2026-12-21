@@ -93,7 +93,7 @@ test('Cairo Roast: the Bonds seed SQL loads into real Postgres, re-runs keep sto
   await db.exec(seed);
   const products = (await db.query<Record<string, unknown>>('select * from products order by id')).rows.map((r) => rowToProduct(r as never));
   const sellers = (await db.query<Record<string, unknown>>('select * from sellers')).rows.map((r) => rowToSeller(r as never));
-  assert.equal(products.length, 7);
+  assert.equal(products.length, 9);
   const chrome = products.find((p) => p.id === 'bonds-chrome')!;
   assert.equal(chrome.variants[0].stock, 7);
   assert.deepEqual(chrome.variants.map((v) => v.price), [225, 900]);

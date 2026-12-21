@@ -4,9 +4,10 @@
 // Cost (what Bonds charges us) is private and never in this public repository: it lives in
 // seeds/costs.local.json (git-ignored) and reaches Supabase through supabase/seed/coffee-costs.local.sql.
 // Bonds is then paid exactly the cost on each delivered item; Cairo Roast keeps the difference.
-// Tasting notes, region, variety and process: printed on Bonds' bag labels (photos in
-// public/products/coffee); Limu from Bonds' own listing; Colombia from its bag label (photo
-// 2026-11-12). El Salvador's notes aren't readable on the photo yet: ask Bonds, then fill them in.
+// Tasting notes, region, variety and process: printed on Bonds' bag labels; Limu from Bonds' own
+// listing; Colombia from its bag label (2026-11-12); Sienna from Bonds' price list. El Salvador's and
+// Neutron's notes aren't known yet: ask Bonds, then fill them in.
+// Photos (public/products/coffee) are Cairo Roast's own bag designs, never the roaster's photos.
 // Used by the dev demo store and by scripts/seed-sql.ts, which writes the SQL
 // that loads the same rows into Supabase. Stock is a starting figure: update it in /admin.
 import type { Product, Seller, Variant } from '../types.ts';
@@ -29,9 +30,9 @@ export const BONDS: Seller = {
   governorate: 'القاهرة',
 };
 
-const weights = (p1000: number, stock = 20): Variant[] => [
-  // 250 g = a quarter of the kilo price (Bonds' own rule on their listings).
-  { label: '250 جم', labelEn: '250 g', stock, price: Math.round(p1000 / 4), opts: { weight: '250 جم' } },
+const weights = (p1000: number, stock = 20, p250 = Math.round(p1000 / 4)): Variant[] => [
+  // 250 g = a quarter of the kilo price (Bonds' own rule on their listings), unless set apart.
+  { label: '250 جم', labelEn: '250 g', stock, price: p250, opts: { weight: '250 جم' } },
   { label: '1 كجم', labelEn: '1 kg', stock, price: p1000, opts: { weight: '1 كجم' } },
 ];
 
@@ -53,12 +54,12 @@ const photosOf = (o: { photo?: string; photos?: string[] }) => {
   return names.length ? { images: names.map((x) => `/products/coffee/${x}.webp`) } : {};
 };
 
-const coffee = (o: Pick<Product, 'slug' | 'category' | 'color' | 'nameAr' | 'leadAr' | 'attributes' | 'profile'> & { kg: number; photo?: string; photos?: string[]; en: En }): Product => ({
+const coffee = (o: Pick<Product, 'slug' | 'category' | 'color' | 'nameAr' | 'leadAr' | 'attributes' | 'profile'> & { kg: number; g250?: number; photo?: string; photos?: string[]; en: En }): Product => ({
   // The id keeps the first name (bonds-…): past orders, stock and the Meta catalog use it. The web
   // address (slug) has no supplier name; old addresses redirect (catalog.productBySlug finds the id).
   id: `bonds-${o.slug}`, niche: 'coffee', slug: o.slug, sellerId: BONDS.id, category: o.category, art: 'coffee', color: o.color,
-  nameAr: o.nameAr, leadAr: o.leadAr, price: Math.round(o.kg / 4), attributes: { ...o.attributes, 'الشكل': 'حبوب كاملة' },
-  variants: weights(o.kg), status: 'live', views: 0, reviews: [], faq: FAQ,
+  nameAr: o.nameAr, leadAr: o.leadAr, price: o.g250 ?? Math.round(o.kg / 4), attributes: { ...o.attributes, 'الشكل': 'حبوب كاملة' },
+  variants: weights(o.kg, 20, o.g250), status: 'live', views: 0, reviews: [], faq: FAQ,
   en: { name: o.en.name, lead: o.en.lead, attributes: { ...o.en.attributes, Form: 'Whole beans' }, faq: FAQ_EN },
   ...(o.profile ? { profile: o.profile } : {}),
   ...photosOf(o),
@@ -78,6 +79,19 @@ export const BONDS_PRODUCTS: Product[] = [
     leadAr: 'بلند بحموضة منخفضة وقوام غني: شوكولاتة داكنة، عسل أسود وبندق محمص.',
     attributes: { 'النكهات': 'شوكولاتة داكنة، عسل أسود، بندق محمص', 'القوام': 'غني', 'الحموضة': 'منخفضة', 'النوع': 'بلند' },
     en: { name: 'Amber Blend', lead: 'A low-acidity blend with a rich body: dark chocolate, molasses and roasted hazelnut.', attributes: { 'Tasting notes': 'Dark chocolate, molasses, roasted hazelnut', Body: 'Rich', Acidity: 'Low', Type: 'Blend' } },
+  }),
+  coffee({
+    slug: 'sienna', category: 'blends', color: '#A0522D', nameAr: 'قهوة سيينا بلند', kg: 1620, g250: 450, photo: 'sienna',
+    profile: { notes: ['سكر بني', 'كاكاو', 'مكسرات محمصة'], notesEn: ['Brown sugar', 'Cocoa', 'Roasted nuts'], family: 'chocolate', scales: { body: 3, acidity: 1 } },
+    leadAr: 'بلند بقوام متوسط وحموضة منخفضة: سكر بني، كاكاو ومكسرات محمصة.',
+    attributes: { 'النكهات': 'سكر بني، كاكاو، مكسرات محمصة', 'القوام': 'متوسط', 'الحموضة': 'منخفضة', 'النوع': 'بلند' },
+    en: { name: 'Sienna Blend', lead: 'A blend with a medium body and low acidity: brown sugar, cocoa and roasted nuts.', attributes: { 'Tasting notes': 'Brown sugar, cocoa, roasted nuts', Body: 'Medium', Acidity: 'Low', Type: 'Blend' } },
+  }),
+  coffee({
+    slug: 'neutron', category: 'blends', color: '#5B4B8A', nameAr: 'قهوة نيوترون بلند', kg: 1620, g250: 450, photo: 'neutron',
+    leadAr: 'بلند نيوترون من محمصة القاهرة.',
+    attributes: { 'النوع': 'بلند' },
+    en: { name: 'Neutron Blend', lead: 'Neutron, a Cairo Roast blend.', attributes: { Type: 'Blend' } },
   }),
   coffee({
     slug: 'ethiopia-guji', category: 'single-origin', color: '#4F5A36', nameAr: 'إثيوبيا جوجي', kg: 2000, photo: 'ethiopia-guji',
@@ -116,7 +130,7 @@ export const BONDS_PRODUCTS: Product[] = [
 ];
 
 /** Products sold before that are no longer on the list: hidden in Supabase by the seed SQL. */
-export const BONDS_RETIRED = ['bonds-sienna', 'bonds-brazil-cerrado'];
+export const BONDS_RETIRED = ['bonds-brazil-cerrado'];
 
 /** Adds private wholesale costs (kg price per slug; 250 g at a quarter) to products, e.g. from costs.local.json. */
 export function withCosts(products: Product[], costKg: Record<string, number>): Product[] {

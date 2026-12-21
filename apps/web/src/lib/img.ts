@@ -4,7 +4,7 @@
 //
 // Browsers keep these photos for 30 days (next.config.ts). After replacing photos under the same
 // names, raise PHOTO_VERSION so every browser downloads the new ones instead of its old copy.
-export const PHOTO_VERSION = 3;
+export const PHOTO_VERSION = 4;
 const v = (src: string) => `${src}?v=${PHOTO_VERSION}`;
 
 export function responsive(src: string, sizes: string): { src: string; srcSet?: string; sizes?: string } {

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshStore } from './helpers.ts';
-import { guidesFor } from '../src/lib/guides.ts';
+import { brewGuides, guidesAbout, guidesFor } from '../src/lib/guides.ts';
 import { getNiche } from '../src/lib/niches.ts';
 import { indexNowKey, publicUrls, revision, submitAllOnNewRevision, submitIndexNow, verificationFor } from '../src/lib/seo.ts';
 
@@ -84,6 +84,18 @@ test('guides: 15 complete answer pages, both languages, unique slugs, FAQ on eac
     assert.ok(!/best (coffee )?in egypt|أحسن (بن|قهوة)[^.،"]{0,25} في مصر/i.test(JSON.stringify(x)), `${x.slug}: no "best in Egypt" claims`);
   }
   assert.ok(g.find((x) => x.slug === 'specialty-coffee-prices-egypt')?.priceTable);
+});
+
+test('coffee pages: every method a taste is best in has a brewing guide; other stores get none', () => {
+  const methods = coffee.choices!.flatMap((c) => c.values.map((v) => v.id));
+  for (const f of coffee.tasteFamilies!) {
+    assert.deepEqual(brewGuides('coffee', f.bestIn).map((g) => g.brew!.method), f.bestIn, f.id);
+    for (const m of f.bestIn ?? []) assert.ok(methods.includes(m), m);
+  }
+  assert.deepEqual(brewGuides('coffee', undefined), [], 'no stated taste, no brewing advice');
+  assert.equal(guidesAbout('coffee', 'amber')[0].slug, 'low-acidity-chocolate-coffee');
+  assert.equal(guidesAbout('coffee', 'neutron').length, 3);
+  assert.deepEqual(guidesAbout('umrah', 'x'), []);
 });
 
 test('guides: whole beans only, never told to order ground coffee; every coffee a page is about exists', async () => {

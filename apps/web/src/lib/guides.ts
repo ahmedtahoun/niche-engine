@@ -18,6 +18,8 @@ export interface Guide {
   related?: { family?: string; category?: string };
   /** Coffees this page is about, in this order (sold-out ones too): the price table and the cards show only these. */
   products?: string[];
+  /** The brewing method this page teaches (a value id of the niche's brew choice) and its recipe in one line, for coffee pages. */
+  brew?: { method: string; recipe: { ar: string; en: string } };
   /** First published, when the text changed later. */
   published?: string;
   updated: string;
@@ -107,6 +109,7 @@ const COFFEE: Guide[] = [
   },
   {
     slug: 'turkish-coffee-kanaka',
+    brew: { method: 'kanaka', recipe: { ar: 'طحنة ناعمة جداً زي البودرة، حوالي 7 جم للفنجان، مية ساقعة ونار هادية.', en: 'Extra-fine grind, about 7 g per cup, cold water and a low heat.' } },
     emoji: '🫖',
     title: { ar: 'طريقة عمل القهوة التركي في الكنكة خطوة بخطوة', en: 'How to make Turkish coffee in a kanaka, step by step' },
     description: { ar: 'الطريقة المظبوطة لقهوة تركي بوش في الكنكة: الكمية، الطحنة، والنار، وأنهي بن ينفع.', en: 'How to make Turkish coffee with a good foam in a kanaka: amounts, grind, heat, and which beans suit it.' },
@@ -154,6 +157,7 @@ const COFFEE: Guide[] = [
   },
   {
     slug: 'espresso-beans-home',
+    brew: { method: 'espresso', recipe: { ar: 'طحنة ناعمة، حوالي 18 جم بن يطلعوا 36 جم قهوة في 25–30 ثانية.', en: 'Fine grind, about 18 g of coffee for 36 g of espresso in 25–30 seconds.' } },
     emoji: '☕',
     title: { ar: 'أنهي بن ينفع لمكنة الاسبريسو في البيت؟', en: 'Which coffee beans suit a home espresso machine?' },
     description: { ar: 'إزاي تختار حبوب الاسبريسو المناسبة لمكنة البيت، والطحنة والكمية الصح لأول شوت.', en: 'How to choose beans for a home espresso machine, plus the grind and dose for a good first shot.' },
@@ -177,6 +181,7 @@ const COFFEE: Guide[] = [
   },
   {
     slug: 'v60-pour-over',
+    brew: { method: 'filter', recipe: { ar: 'طحنة وسط لناعمة، 15 جم بن لـ 250 مل مية (92–96 درجة)، في 2:30–3:30 دقيقة.', en: 'Medium-fine grind, 15 g to 250 ml of water at 92–96 °C, in 2:30–3:30 minutes.' } },
     emoji: '💧',
     title: { ar: 'طريقة عمل القهوة في V60 خطوة بخطوة', en: 'How to brew coffee in a V60, step by step' },
     description: { ar: 'الكمية والطحنة ودرجة المية والوقت لكوباية V60 مظبوطة، وأنهي قهوة تختارها.', en: 'Dose, grind, water temperature and timing for a good V60 cup, and which coffee to choose.' },
@@ -200,6 +205,7 @@ const COFFEE: Guide[] = [
   },
   {
     slug: 'french-press',
+    brew: { method: 'french', recipe: { ar: 'طحنة خشنة، 30 جم بن لـ 500 مل مية سخنة، وسيبها 4 دقايق.', en: 'Coarse grind, 30 g to 500 ml of hot water, steeped for 4 minutes.' } },
     emoji: '🫖',
     title: { ar: 'طريقة عمل القهوة في الفرنش بريس', en: 'How to make coffee in a French press' },
     description: { ar: 'الكمية والطحنة والوقت لفرنش بريس من غير تفل في الكوباية، وأنهي بن يناسبه.', en: 'Dose, grind and timing for a French press without sludge in the cup, and which beans suit it.' },
@@ -286,6 +292,7 @@ const COFFEE: Guide[] = [
   },
   {
     slug: 'moka-pot',
+    brew: { method: 'moka', recipe: { ar: 'طحنة ناعمة متوسطة، املا السلة من غير ضغط، ونار هادية.', en: 'Fine-medium grind, a full basket without pressing, and a low heat.' } },
     emoji: '🔥',
     title: { ar: 'طريقة عمل القهوة في الموكا بوت خطوة بخطوة', en: 'How to make coffee in a moka pot, step by step' },
     description: { ar: 'الكمية والطحنة والنار لقهوة موكا بوت من غير مرارة، والفرق بينها وبين الاسبريسو، وأنهي بن يناسبها.', en: 'Dose, grind and heat for moka pot coffee without bitterness, how it differs from espresso, and which beans suit it.' },
@@ -361,5 +368,14 @@ const BY_NICHE: Record<string, Guide[]> = { coffee: COFFEE };
 export const guidesFor = (niche: string): Guide[] => BY_NICHE[niche] ?? [];
 /** Reading time in minutes (about 180 words a minute), for guide cards. */
 export const readMinutes = (g: Guide, lang: 'ar' | 'en') => Math.max(1, Math.round([g.short, ...g.sections.map((x) => x.p), ...g.faq.map((f) => f.a)].map((x) => x[lang]).join(' ').split(/\s+/).length / 180));
+
+/** Brewing pages for a coffee, in the order its taste family is best in. */
+export const brewGuides = (niche: string, methods: string[] = []) => methods.flatMap((m) => guidesFor(niche).filter((g) => g.brew?.method === m));
+/** Other pages worth reading for a coffee: those about it first, then the general ones. */
+export const guidesAbout = (niche: string, slug: string, max = 3) => {
+  const all = guidesFor(niche);
+  const general = ['choose-specialty-coffee', 'grind-size-guide', 'keep-coffee-fresh'];
+  return [...all.filter((g) => g.products?.includes(slug)), ...general.flatMap((x) => all.filter((g) => g.slug === x))].slice(0, max);
+};
 
 export const guideBySlug = (niche: string, slug: string) => guidesFor(niche).find((g) => g.slug === slug) ?? null;

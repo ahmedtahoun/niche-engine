@@ -32,8 +32,6 @@ export function TasteProfile({ p, cfg, s, noteLinks }: { p: Product; cfg: NicheC
   const scales = (cfg.profileScales ?? []).filter((sc) => p.profile?.scales?.[sc.id]);
   if (!fam && !scales.length && !p.profile?.notes?.length) return null;
   const word = (ar: string, en?: string) => (s.en && en) || ar;
-  const values = (cfg.choices ?? []).filter((c) => c.categories.includes(p.category)).flatMap((c) => c.values);
-  const best = (fam?.bestIn ?? []).map((id) => values.find((v) => v.id === id)).filter((v): v is (typeof values)[number] => Boolean(v));
   return (
     <section className="taste" aria-labelledby="taste-h">
       <h2 className="h4" id="taste-h">{s.t('tasteProfile')}</h2>
@@ -42,12 +40,6 @@ export function TasteProfile({ p, cfg, s, noteLinks }: { p: Product; cfg: NicheC
         return notes.length ? <NoteChips notes={notes} emojis={notes.map((n) => noteEmoji(cfg, n))} links={noteLinks} /> : null;
       })() : <Notes p={p} s={s} max={5} cfg={cfg} big />}
       {fam && <div className="fam"><b>{fam.emoji ? `${fam.emoji} ` : ''}{word(fam.labelAr, fam.labelEn)}</b>{fam.hintAr && <span className="muted">{word(fam.hintAr, fam.hintEn)}</span>}</div>}
-      {best.length > 0 && (
-        <div className="best">
-          <span className="small muted">{s.t('bestIn')}</span>
-          <div className="best-list">{best.map((v) => <span key={v.id}>{v.emoji && <i aria-hidden="true">{v.emoji}</i>}{s.choiceValue(v)}</span>)}</div>
-        </div>
-      )}
       {scales.map((sc) => {
         const v = Math.max(1, Math.min(5, p.profile!.scales![sc.id]));
         return (

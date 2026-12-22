@@ -19,6 +19,7 @@ const D = {
   'nav.cart': { ar: 'السلة', en: 'Cart' },
   'nav.cartN': { ar: 'السلة ({n})', en: 'Cart ({n})' },
   'nav.account': { ar: 'حسابي', en: 'Account' },
+  'nav.whatsapp': { ar: 'واتساب', en: 'WhatsApp' },
   'nav.label': { ar: 'التنقل', en: 'Navigation' },
   'lang.switch': { ar: 'English', en: 'العربية' },
   'lang.switchLabel': { ar: 'Switch to English', en: 'التحويل للعربية' },

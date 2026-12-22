@@ -5,7 +5,8 @@ import { Icon } from './Art';
 import { useCart } from './cart-store';
 import { useSpeak } from './I18n';
 
-export function TabBar({ niche }: { niche: string }) {
+/** whatsapp: a chat link, shown as a fifth tab (a floating button covered prices on phones). */
+export function TabBar({ niche, whatsapp }: { niche: string; whatsapp?: string }) {
   // The address may or may not start with the store id (localhost/coffee/search, cairoroast.com/search).
   const raw = usePathname() ?? '/';
   const path = raw === `/${niche}` ? '/' : raw.startsWith(`/${niche}/`) ? raw.slice(niche.length + 1) : raw;
@@ -26,6 +27,7 @@ export function TabBar({ niche }: { niche: string }) {
           {t.label}
         </Link>
       ))}
+      {whatsapp && <a className="wa" href={whatsapp} rel="noopener" target="_blank" aria-label={s.t('wa.button')}>{Icon.whatsapp}{s.t('nav.whatsapp')}</a>}
     </nav>
   );
 }

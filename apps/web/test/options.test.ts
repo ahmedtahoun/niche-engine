@@ -40,6 +40,9 @@ test('niche config with option axes, choices and freshness is valid; bad ones ar
 
 test('each option is priced from the catalog; cards show the lowest', () => {
   assert.deepEqual(priceRange(eth), { min: 300, max: 1050 });
+  const left = (n: (price: number) => number) => ({ ...eth, variants: eth.variants.map((v) => ({ ...v, stock: n(v.price ?? eth.price) })) });
+  assert.deepEqual(priceRange(left((x) => (x === 300 ? 0 : 4))).min > 300, true, 'a sold-out size never sets the "from" price');
+  assert.deepEqual(priceRange(left(() => 0)), { min: 300, max: 1050 }, 'all sold out: every price');
   const q = cat.quote(cfg, [{ kind: 'item', slug: 'ethiopia', variant: 'وسط · 1 كجم', qty: 2, choice: { grind: 'espresso' } }], opts);
   assert.deepEqual(q.problems, []);
   assert.equal(q.subtotal, 2100);

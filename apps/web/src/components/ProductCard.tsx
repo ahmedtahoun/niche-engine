@@ -20,14 +20,19 @@ export function ProductCard({ p, seller: sl, s, tags, quick }: { p: Product; sel
   const out = isSoldOut(p);
   // A size with no stock left is struck through ("1 كجم" crossed out) while others are still on sale.
   const options = values.map((x) => ({ label: (s.en && axis!.valuesEn?.[x]) || x, gone: !out && p.variants.filter((v) => v.opts?.[axis!.id] === x).every((v) => v.stock <= 0) }));
+  const cls = cfg?.tasteFamilies ? 'ribbon inline' : 'ribbon';
+  const ribbon = out ? <span className={`${cls} r-out`}>{s.t('soldOutNow')}</span>
+    : p.ribbon ? <span className={`${cls} r-${p.ribbon}`}>{s.t(`ribbon.${p.ribbon}` as 'ribbon.new')}</span>
+    : sale.off > 0 ? <span className={`${cls} r-sale`}>{s.t('off', { n: sale.off })}</span> : null;
   return (
     <div className="cardw" data-f={tags}>
     <Link href={s.href(`/p/${p.slug}`)} className={`card${quick && !out ? ' has-qa' : ''}${out ? ' out' : ''}`}>
       <div className="pimg">
         <Art kind={p.art} color={p.color} image={p.images?.[0]} alt={s.product(p)} />
-        {fam && <span className="badge">{fam.emoji} {(s.en && fam.labelEn) || fam.labelAr}</span>}
-        {out ? <span className="ribbon r-out">{s.t('soldOutNow')}</span> : p.ribbon ? <span className={`ribbon r-${p.ribbon}`}>{s.t(`ribbon.${p.ribbon}` as 'ribbon.new')}</span> : sale.off > 0 ? <span className="ribbon r-sale">{s.t('off', { n: sale.off })}</span> : null}
+        {!cfg?.tasteFamilies && ribbon}
       </div>
+      {/* Coffee: the taste and the ribbon sit under the photo, so they never cover the bag. */}
+      {cfg?.tasteFamilies && (fam || ribbon) && <div className="ptags">{fam && <span className="pfam">{fam.emoji} {(s.en && fam.labelEn) || fam.labelAr}</span>}{ribbon}</div>}
       <div className="pname">{s.product(p)}</div>
       {!sl.house && <div className="pby">{s.t('by', { name: s.seller(sl) })}</div>}
       <Notes p={p} s={s} cfg={cfg} />

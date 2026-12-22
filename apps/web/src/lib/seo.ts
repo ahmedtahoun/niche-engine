@@ -70,12 +70,15 @@ export async function submitIndexNow(cfg: NicheConfig, urls: string[], fetcher: 
   }
 }
 
-/** The deployed revision (REVISION file written by the build), or null in development. */
-export function revision(): string | null {
+/**
+ * The deployed revision, or null in development: the REVISION file written by the build, or on Cloudflare
+ * (no files there) the commit the deploy passes as SENTRY_RELEASE (.github/workflows/deploy.yml).
+ */
+export function revision(env: Env = process.env): string | null {
   for (const dir of [process.cwd(), join(process.cwd(), '..', '..')]) {
     try { return readFileSync(join(dir, 'REVISION'), 'utf8').trim().slice(0, 12); } catch { /* next */ }
   }
-  return null;
+  return env.SENTRY_RELEASE?.trim().slice(0, 12) || null;
 }
 
 /** On server start: after each new deploy, submit every public page once (remembered in the database). */

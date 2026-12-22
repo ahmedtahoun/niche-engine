@@ -38,7 +38,7 @@ const remembered = (niche: string, id: string) => { try { return localStorage.ge
 const remember = (niche: string, id: string, v: string) => { try { localStorage.setItem(`choice:${niche}:${id}`, v); } catch { /* storage blocked */ } };
 
 /** Per-order choices (e.g. "how do you make your coffee?" → grind). The last answer is remembered. */
-function ChoicePicker({ niche, choices, picked, setPicked }: { niche: string; choices: Choice[]; picked: Record<string, string>; setPicked: (p: Record<string, string>) => void }) {
+function ChoicePicker({ niche, choices, picked, setPicked, brief }: { niche: string; choices: Choice[]; picked: Record<string, string>; setPicked: (p: Record<string, string>) => void; /** Don't show a choice that has only one value. */ brief?: boolean }) {
   const s = useSpeak();
   useEffect(() => {
     const init: Record<string, string> = {};
@@ -53,7 +53,7 @@ function ChoicePicker({ niche, choices, picked, setPicked }: { niche: string; ch
   });
   return (
     <>
-      {single.map((c) => {
+      {!brief && single.map((c) => {
         const v = c.values[0];
         return (
           <div key={c.id} className="choice-one">
@@ -96,7 +96,7 @@ function useAxes(variants: Variant[], axes: OptionAxis[], initial?: Record<strin
   return { values, sel, setSel, chosen, ok, missing };
 }
 
-export function AddToCart({ niche, slug, productId, notify, price, variants, initial, finder, axes = [], choices = [], freeOver, onAdded, detailsHref, coffeeReturns }: { niche: string; slug: string; /** For the Meta Pixel (matches the catalog feed). */ productId?: string; /** WhatsApp "tell me when it's back" for sold-out sizes. */ notify?: { whatsapp: string; name: string }; price: number; variants: Variant[]; /** Options picked at first (from the page address), even when sold out. */ initial?: Record<string, string>; finder: 'size' | null; axes?: OptionAxis[]; choices?: Choice[]; freeOver?: number; /** Quick-add sheet: a quantity stepper and one add button; called after adding. */ onAdded?: () => void; detailsHref?: string; /** Coffee store: the note under the buttons speaks of sealed-bag returns, not free exchange. */ coffeeReturns?: boolean }) {
+export function AddToCart({ niche, slug, productId, notify, price, variants, initial, finder, axes = [], choices = [], freeOver, onAdded, detailsHref, coffeeReturns, brief }: { niche: string; slug: string; /** For the Meta Pixel (matches the catalog feed). */ productId?: string; /** WhatsApp "tell me when it's back" for sold-out sizes. */ notify?: { whatsapp: string; name: string }; price: number; variants: Variant[]; /** Options picked at first (from the page address), even when sold out. */ initial?: Record<string, string>; finder: 'size' | null; axes?: OptionAxis[]; choices?: Choice[]; freeOver?: number; /** Quick-add sheet: a quantity stepper and one add button; called after adding. */ onAdded?: () => void; detailsHref?: string; /** Coffee store: the note under the buttons speaks of sealed-bag returns, not free exchange. */ coffeeReturns?: boolean; /** Sizes and buttons only: no price per 100 g, no box for a choice with one value. */ brief?: boolean }) {
   const router = useRouter();
   const s = useSpeak();
   const t = s.t;
@@ -177,7 +177,7 @@ export function AddToCart({ niche, slug, productId, notify, price, variants, ini
                 const n = big.g / small.g, save = Math.round(small.v.price! * n - big.v.price!);
                 const text = Number.isInteger(n) && save > 0 ? t('bigSaves', { big: axisValue(a, big.x), x: s.egp(save), n, small: axisValue(a, small.x) })
                   : freeOver && big.v.price! >= freeOver ? t('bigFree', { big: axisValue(a, big.x) }) : null;
-                return text ? <button type="button" className="nudge" onClick={() => ax.setSel({ ...ax.sel, [a.id]: big.x })}>{text}{freeOver && big.v.price! >= freeOver && save > 0 && Number.isInteger(n) ? ` · 🚚` : ''}</button> : null;
+                return text ? <button type="button" className="nudge" onClick={() => ax.setSel({ ...ax.sel, [a.id]: big.x })}>{text}</button> : null;
               })()}
               {notify && ax.values(a.id).filter((x) => !variants.some((y) => y.opts?.[a.id] === x && y.stock > 0)).map((x) => (
                 <a key={x} className="notify-wa small" href={waLink(notify.whatsapp, t('out.waSizeText', { name: notify.name, size: axisValue(a, x) }))} target="_blank" rel="noopener">{t('out.waSize', { size: axisValue(a, x) })}</a>
@@ -228,9 +228,9 @@ export function AddToCart({ niche, slug, productId, notify, price, variants, ini
         {(() => {
           // Price per 100 g of the size picked (not the cheapest size, which may be sold out).
           const g = chosen ? gramsOf(chosen.opts?.weight ?? chosen.label) : null;
-          return g && chosen ? <div className="per100 num">{t('per100', { x: s.egp(Math.round(((chosen.price ?? price) / g) * 100)) })}</div> : null;
+          return g && chosen && !brief ? <div className="per100 num">{t('per100', { x: s.egp(Math.round(((chosen.price ?? price) / g) * 100)) })}</div> : null;
         })()}
-        {choices.length > 0 && <ChoicePicker niche={niche} choices={choices} picked={picked} setPicked={setPicked} />}
+        {choices.length > 0 && <ChoicePicker niche={niche} choices={choices} picked={picked} setPicked={setPicked} brief={brief} />}
       </section>
       {onAdded ? (
         <div className="qa-actions">

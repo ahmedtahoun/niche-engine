@@ -1,6 +1,6 @@
 // Tasting-notes dictionary (قاموس النكهات): what each note on a bag means, when you notice it in the
-// cup, and a familiar taste to compare it with. Shown when a customer taps a note, in the tasting
-// game, and on /notes. Kept to general, true coffee knowledge: notes describe how the coffee itself
+// cup, and a familiar taste to compare it with. Shown
+// on /notes. Kept to general, true coffee knowledge: notes describe how the coffee itself
 // tastes (bean, process, roast); nothing is added.
 // Safe in the browser (no server code).
 
@@ -115,22 +115,4 @@ const INDEX = NOTES.flatMap((n) => n.words.map((w) => [w.toLowerCase(), n] as co
 export function noteInfo(note: string): NoteInfo | null {
   const n = note.trim().toLowerCase();
   return INDEX.find(([w]) => n === w)?.[1] ?? INDEX.find(([w]) => n.includes(w))?.[1] ?? null;
-}
-
-/** Notes of the game: this coffee's notes plus decoys from other families, in a stable shuffled order. */
-export function tastingChoices(notes: string[], seed: string, total = 8): { info: NoteInfo; real: boolean }[] {
-  const real = [...new Map(notes.map(noteInfo).filter((x): x is NoteInfo => Boolean(x)).map((n) => [n.id, n])).values()];
-  const fams = new Set(real.map((n) => n.family));
-  const hash = (x: string) => [...`${seed}:${x}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const decoys = NOTES.filter((n) => !real.some((r) => r.id === n.id) && !fams.has(n.family)).sort((a, b) => hash(a.id) - hash(b.id));
-  const more = NOTES.filter((n) => !real.some((r) => r.id === n.id) && !decoys.includes(n)).sort((a, b) => hash(a.id) - hash(b.id));
-  const picked = [...real.map((info) => ({ info, real: true })), ...[...decoys, ...more].slice(0, Math.max(0, total - real.length)).map((info) => ({ info, real: false }))];
-  return picked.sort((a, b) => hash(a.info.id) - hash(b.info.id));
-}
-
-/** Palate level from the notes caught so far (across coffees). */
-export function palateLevel(caught: number): { level: number; name: T; next: number | null } {
-  const steps: [number, T][] = [[0, { ar: 'بادئ', en: 'Beginner' }], [3, { ar: 'متذوّق', en: 'Taster' }], [7, { ar: 'لسان حسّاس', en: 'Keen palate' }], [12, { ar: 'خبير نكهات', en: 'Flavour expert' }]];
-  const i = steps.reduce((acc, [min], k) => (caught >= min ? k : acc), 0);
-  return { level: i + 1, name: steps[i][1], next: steps[i + 1]?.[0] ?? null };
 }

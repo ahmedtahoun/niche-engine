@@ -2,13 +2,11 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { AddToCart } from '@/components/AddToCart';
 import { EtaPicker } from '@/components/Eta';
-import { Art, PickSeal } from '@/components/Art';
+import { Art } from '@/components/Art';
 import { BrewGuides } from '@/components/BrewGuides';
 import { TasteProfile } from '@/components/Taste';
-import { TasteGame } from '@/components/TasteGame';
-import { noteInfo } from '@/lib/notes';
 import { TrackOnView } from '@/components/Pixel';
-import { BoxCard } from '@/components/BoxCard';
+import { ArchCard, BagArch } from '@/components/Arch';
 import { ProductCard } from '@/components/ProductCard';
 import { catalog, isHouseSeller, choicesFor, similarTo, freshnessOf, isSoldOut, priceRange, saleOf } from '@/lib/catalog';
 import { speaker } from '@/lib/lang';
@@ -60,48 +58,100 @@ export default async function ProductPage({ params, searchParams }: P) {
     ...(catLabel ? [{ '@type': 'ListItem', position: 2, name: s.category(catLabel), item: siteUrl(cfg, `/search?cat=${catLabel.id}`, s.lang) }] : []),
     { '@type': 'ListItem', position: catLabel ? 3 : 2, name, item: siteUrl(cfg, `/p/${p.slug}`, s.lang) },
   ] };
-  // Tap-a-note: other coffees on sale that share each of this coffee's notes.
-  const onSale = cat.search(cfg, { sort: 'best' }).filter((x) => x.id !== p.id);
-  const noteLinks: Record<string, { slug: string; name: string }[]> = {};
-  for (const n of p.profile?.notes ?? []) {
-    const id = noteInfo(n)?.id;
-    if (id) noteLinks[id] = onSale.filter((x) => (x.profile?.notes ?? []).some((m) => noteInfo(m)?.id === id)).slice(0, 4).map((x) => ({ slug: x.slug, name: s.product(x) }));
-  }
   const similar = similarTo(p, cat.search(cfg, { sort: 'best' }));
   // The starter box, while every coffee in it is in stock.
   const bv = cfg.bundles[0] ? cat.bundleView(cfg, cfg.bundles[0].id) : null;
   const box = bv && !bv.parts.some((pt) => isSoldOut(pt.product)) ? bv : null;
-  const seal = cfg.brand.pickSeal ? (s.en && cfg.brand.pickSeal.en) || cfg.brand.pickSeal.ar : null;
-  const facts = (cfg.facts ?? []).flatMap((f) => {
-    const value = attrs[s.en ? f.keyEn : f.key];
-    if (!value) return [];
-    const flag = Object.entries(f.emojiBy ?? {}).find(([w]) => value.includes(w))?.[1];
-    return [{ key: f.key, label: s.en ? f.keyEn : f.key, value, emoji: flag ?? f.emoji }];
-  });
-  // Farm-to-cup steps: under the photo on wide screens (fills the photo column), after the taste on phones.
-  const j = cfg.journey;
-  const origin = j ? attrs[s.en ? j.originKeyEn : j.originKey] || (s.en && j.originFallback.en) || j.originFallback.ar : '';
-  const fillJ = (x: string) => x.replace('{origin}', origin).replace('{roaster}', s.seller(seller));
-  const journey = j ? (
-    <section className="journey" aria-label={(s.en && j.title.en) || j.title.ar}>
-      <b className="jt">{(s.en && j.title.en) || j.title.ar}</b>
-      <ol>
-        {j.steps.map((st, i) => (
-          <li key={i}>
-            <span className="je" aria-hidden="true">{i === 1 && seller.logo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={seller.logo} alt="" /> : st.emoji}</span>
-            <span><b>{fillJ((s.en && st.en) || st.ar)}</b><span className="muted small">{(s.en && st.text.en) || st.text.ar}</span></span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  ) : null;
   const freshText = !fresh ? null
     : fresh.kind === 'to_order' ? (s.en && cfg.freshness?.madeToOrderEn) || fresh.text
     : fresh.days === 0 ? s.t('roastedToday') : s.t('roastedDays', { n: fresh.days, unit: fresh.days <= 10 ? 'أيام' : 'يوم' });
 
+  // Parts both layouts share.
+  const structured = <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([productLd, breadcrumb, ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])])} />;
+  const soldOut = isSoldOut(p) && (
+        <div className="out-box" role="status">
+          <b>{s.t('out.title')}</b>
+          <span className="small muted">{s.t('out.text')}</span>
+          {cfg.brand.whatsapp && <a className="btn primary" href={waLink(cfg.brand.whatsapp, s.t('out.waText', { name: s.product(p) }))} target="_blank" rel="noopener">💬 {s.t('out.wa')}</a>}
+          <a className="small" href={s.href('/')} style={{ fontWeight: 700 }}>{s.t('startShopping')}</a>
+        </div>
+      );
+  const viewed = <TrackOnView event="ViewContent" data={{ content_ids: [p.id], content_type: 'product_group', content_name: p.en?.name ?? p.nameAr, value: Math.min(...p.variants.filter((v) => v.stock > 0).map((v) => v.price ?? p.price), range.max) }} />;
+  const eta = (
+      <div className="eta">
+        <EtaPicker />
+        <span>{cfg.freeShippingOverEgp ? s.t('eta.feesFree', { fee: s.egp(cfg.shippingEgp), x: s.egp(cfg.freeShippingOverEgp) }) : s.t('eta.fees', { fee: s.egp(cfg.shippingEgp) })}</span>
+      </div>
+  );
+  const reviews = p.reviews.length > 0 && (
+        <section id="sec-revs" style={{ display: 'grid', gap: 8 }}>
+          <h2 className="h4">{s.t('reviewsN', { n: p.reviews.length })}{rating && <span className="stars-sum"> · <span aria-hidden="true">★</span> {rating.value}</span>}</h2>
+          {[...p.reviews].reverse().map((r, i) => (
+            <div className="rev" key={i}>
+              <div className="tags"><b>{r.name}</b>{r.stars ? <span className="stars" aria-label={s.t('starsOf', { n: r.stars })}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span> : null}{r.orderId ? <span className="tag ok">{s.t('verifiedBuyer')}</span> : null}{r.tags.map((t) => <span className="tag" key={t}>{t}</span>)}</div>
+              {r.text}
+            </div>
+          ))}
+        </section>
+      );
+  const specs = (
+        <table className="spec"><tbody>
+          {Object.entries(attrs).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}
+          {cfg.returnsPolicy === 'coffee'
+            ? <tr><td>{s.t('ret.label')}</td><td>{s.t('ret.short')} · <a href={s.href(`/returns`)} style={{ textDecoration: 'underline' }}>{s.t('ret.read')}</a></td></tr>
+            : <tr><td>{s.t('exchange')}</td><td>{s.t('exchangeText')}</td></tr>}
+        </tbody></table>
+  );
+
+  const topPrice = <>{asked ? s.egp(asked.price ?? p.price) : range.min !== range.max ? s.t('from', { price: s.egp(range.min) }) : s.egp(range.min)}{!asked && sale.compareMin && <s className="was">{s.egp(sale.compareMin)}</s>}{sale.off > 0 && <span className="off">{s.t('off', { n: sale.off })}</span>}</>;
+  const freshLine = freshText && <div className="small" style={{ color: 'var(--ok)', fontWeight: 700 }}>{freshText}</div>;
+
+  // Coffee: the bag in its arch, then taste, price, size and the order buttons; everything else is short and below.
+  if (cfg.bags) return (
+    <main className="page product arch-product">
+      {structured}
+      <div className="pmedia">
+        <div className="arch-stage"><BagArch cfg={cfg} bag={{ slug: p.slug, image: p.images?.[0] }} alt={name} eager /></div>
+        {(p.images?.length ?? 0) > 1 && (
+          <div className="gallery" aria-label={s.t('photos')}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {p.images!.slice(1).map((src, i) => <img key={src} {...responsive(src, PAGE_SIZES)} alt={s.t('photoN', { name, n: i + 2 })} loading="lazy" decoding="async" />)}
+          </div>
+        )}
+      </div>
+      <div className="ap-head">
+        {p.ribbon && <span className={`ribbon inline r-${p.ribbon}`}>{s.t(`ribbon.${p.ribbon}` as 'ribbon.new')}</span>}
+        <h1>{name}</h1>
+        <div className="pprice num">{topPrice}</div>
+        {!house && <span className="muted">{s.t('by', { name: s.seller(seller) })}</span>}
+        {lead && <p>{lead}</p>}
+        {freshLine}
+      </div>
+      {soldOut}
+      {viewed}
+      {!isSoldOut(p) && <AddToCart brief niche={niche} slug={p.slug} productId={p.id} notify={cfg.brand.whatsapp ? { whatsapp: cfg.brand.whatsapp, name } : undefined} price={p.price} variants={p.variants} initial={asked?.opts} finder={finder} axes={cfg.optionAxes} choices={choices} freeOver={cfg.freeShippingOverEgp} coffeeReturns={cfg.returnsPolicy === 'coffee'} />}
+      {eta}
+      <TasteProfile p={p} cfg={cfg} s={s} />
+      <BrewGuides p={p} cfg={cfg} s={s} />
+      {(similar.length > 0 || box) && (
+        <section id="sec-similar" aria-labelledby="similar-h">
+          <h2 id="similar-h">{s.t('sec.similar')}</h2>
+          <div className="arch-row">{similar.map((x) => <ArchCard key={x.id} p={x} cfg={cfg} s={s} />)}</div>
+          {box && <a className="box-line" href={s.href(`/b/${box.bundle.id}`)}><span><b>{s.t('box.try')}</b><br />{s.bundle(box.bundle)}</span><b className="num">{s.egp(box.price)}</b></a>}
+        </section>
+      )}
+      {reviews}
+      <section id="sec-faq">
+        <h2>{s.t('sec.details')}</h2>
+        <details><summary>{s.t('sec.specs')}</summary>{specs}</details>
+        {faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+      </section>
+    </main>
+  );
+
   return (
     <main className="page product">
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([productLd, breadcrumb, ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])])} />
+      {structured}
       <div className="pmedia">
         {p.images?.length ? (
           <div className="gallery" aria-label={s.t('photos')}>
@@ -109,8 +159,6 @@ export default async function ProductPage({ params, searchParams }: P) {
             {p.images.map((src, i) => <img key={src} {...responsive(src, PAGE_SIZES)} alt={s.t('photoN', { name, n: i + 1 })} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} decoding="async" />)}
           </div>
         ) : <div className="big"><Art kind={p.art} color={p.color} label={cfg.brand.pickSeal ? { brand: cfg.brand.nameEn.toUpperCase(), name: (p.en?.name ?? p.nameAr).replace(/ Blend$/, '') } : undefined} /></div>}
-        {seal && <PickSeal text={seal} under={s.en ? cfg.brand.nameAr : cfg.brand.nameEn.toUpperCase()} logo={cfg.brand.logo} rtl={!s.en} />}
-        {journey && <div className="only-wide">{journey}</div>}
       </div>
       {(p.images?.length ?? 0) > 1 && <span className="small muted gallery-hint" style={{ textAlign: 'center' }}>{s.t('swipe', { n: p.images!.length })}</span>}
       <div style={{ display: 'grid', gap: 8 }}>
@@ -122,47 +170,22 @@ export default async function ProductPage({ params, searchParams }: P) {
           <span>{s.t('by', { name: '' })}<b>{s.seller(seller)}</b></span>
           <span className="muted small">· {seller.rating ? `⭐ ${seller.rating}` : s.t('partnerOf', { brand: s.brand(cfg) })}</span>
         </a>}
-        <div className="pprice num" style={{ fontSize: 21 }}>{asked ? s.egp(asked.price ?? p.price) : range.min !== range.max ? s.t('from', { price: s.egp(range.min) }) : s.egp(range.min)}{!asked && sale.compareMin && <s className="was">{s.egp(sale.compareMin)}</s>}{sale.off > 0 && <span className="off">{s.t('off', { n: sale.off })}</span>}</div>
-        {freshText && <div className="small" style={{ color: 'var(--ok)', fontWeight: 700 }}>{freshText}</div>}
+        <div className="pprice num" style={{ fontSize: 21 }}>{topPrice}</div>
+        {freshLine}
       </div>
-      {facts.length > 0 && (
-        <ul className="facts" aria-label={s.t('facts')}>
-          {facts.map((f) => <li key={f.key} className="fact"><i aria-hidden="true">{f.emoji}</i><span className="small muted">{f.label}</span><b>{f.value}</b></li>)}
-        </ul>
-      )}
-      {isSoldOut(p) && (
-        <div className="out-box" role="status">
-          <b>{s.t('out.title')}</b>
-          <span className="small muted">{s.t('out.text')}</span>
-          {cfg.brand.whatsapp && <a className="btn primary" href={waLink(cfg.brand.whatsapp, s.t('out.waText', { name: s.product(p) }))} target="_blank" rel="noopener">💬 {s.t('out.wa')}</a>}
-          <a className="small" href={s.href('/')} style={{ fontWeight: 700 }}>{s.t('startShopping')}</a>
-        </div>
-      )}
-      <TrackOnView event="ViewContent" data={{ content_ids: [p.id], content_type: 'product_group', content_name: p.en?.name ?? p.nameAr, value: Math.min(...p.variants.filter((v) => v.stock > 0).map((v) => v.price ?? p.price), range.max) }} />
+      {soldOut}
+      {viewed}
       {!isSoldOut(p) && <AddToCart niche={niche} slug={p.slug} productId={p.id} notify={cfg.brand.whatsapp ? { whatsapp: cfg.brand.whatsapp, name } : undefined} price={p.price} variants={p.variants} initial={asked?.opts} finder={finder} axes={cfg.optionAxes} choices={choices} freeOver={cfg.freeShippingOverEgp} coffeeReturns={cfg.returnsPolicy === 'coffee'} />}
-      <div className="eta">
-        <EtaPicker />
-        <span>{cfg.freeShippingOverEgp ? s.t('eta.feesFree', { fee: s.egp(cfg.shippingEgp), x: s.egp(cfg.freeShippingOverEgp) }) : s.t('eta.fees', { fee: s.egp(cfg.shippingEgp) })}</span>
-      </div>
+      {eta}
       {lead && <p className="lead" style={{ margin: 0 }}>{lead}</p>}
-      <TasteProfile p={p} cfg={cfg} s={s} noteLinks={noteLinks} />
-      {(p.profile?.notes?.length ?? 0) >= 2 && <TasteGame slug={p.slug} notes={p.profile!.notes!} name={name} />}
-      <BrewGuides p={p} cfg={cfg} s={s} />
-      {journey && <div className="only-narrow">{journey}</div>}
       <section id="sec-specs">
         <h2 className="h4">{s.t('sec.specs')}</h2>
-        <table className="spec"><tbody>
-          {Object.entries(attrs).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}
-          {cfg.returnsPolicy === 'coffee'
-            ? <tr><td>{s.t('ret.label')}</td><td>{s.t('ret.short')} · <a href={s.href(`/returns`)} style={{ textDecoration: 'underline' }}>{s.t('ret.read')}</a></td></tr>
-            : <tr><td>{s.t('exchange')}</td><td>{s.t('exchangeText')}</td></tr>}
-        </tbody></table>
+        {specs}
       </section>
-      {(similar.length > 0 || box) && (
+      {similar.length > 0 && (
         <section id="sec-similar" style={{ display: 'grid', gap: 10 }} aria-labelledby="similar-h">
           <div><h2 className="h4" id="similar-h" style={{ margin: 0 }}>{s.t('sec.similar')}</h2><span className="muted small">{s.t('sec.similarSub')}</span></div>
-          {box && <BoxCard bv={box} cfg={cfg} s={s} />}
-          {similar.length > 0 && <div className="grid">{similar.map((x) => <ProductCard key={x.id} p={x} seller={cat.sellerOf(x)} s={s} />)}</div>}
+          <div className="grid">{similar.map((x) => <ProductCard key={x.id} p={x} seller={cat.sellerOf(x)} s={s} />)}</div>
         </section>
       )}
       {p.category === 'abaya' && (
@@ -174,17 +197,7 @@ export default async function ProductPage({ params, searchParams }: P) {
           </tbody></table>
         </section>
       )}
-      {p.reviews.length > 0 && (
-        <section id="sec-revs" style={{ display: 'grid', gap: 8 }}>
-          <h2 className="h4">{s.t('reviewsN', { n: p.reviews.length })}{rating && <span className="stars-sum"> · <span aria-hidden="true">★</span> {rating.value}</span>}</h2>
-          {[...p.reviews].reverse().map((r, i) => (
-            <div className="rev" key={i}>
-              <div className="tags"><b>{r.name}</b>{r.stars ? <span className="stars" aria-label={s.t('starsOf', { n: r.stars })}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span> : null}{r.orderId ? <span className="tag ok">{s.t('verifiedBuyer')}</span> : null}{r.tags.map((t) => <span className="tag" key={t}>{t}</span>)}</div>
-              {r.text}
-            </div>
-          ))}
-        </section>
-      )}
+      {reviews}
       {faq.length > 0 && (
         <section id="sec-faq">
           <h2 className="h4">{s.t('faq')}</h2>

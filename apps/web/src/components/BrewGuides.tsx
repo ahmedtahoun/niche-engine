@@ -15,12 +15,12 @@ export function BrewGuides({ p, cfg, s }: { p: Product; cfg: NicheConfig; s: Spe
   const brews = brewGuides(cfg.id, fam?.bestIn).flatMap((g) => { const v = values.find((x) => x.id === g.brew!.method); return v ? [{ g, v }] : []; });
   return (
     <section id="sec-brew" className="brew" aria-labelledby="brew-h">
-      <h2 className="h4" id="brew-h">{brews.length ? s.t('brewHow', { name: s.product(p) }) : s.t('readMore')}</h2>
+      <h2 id="brew-h">{brews.length ? s.t('brewHow', { name: s.product(p) }) : s.t('readMore')}</h2>
       {brews.length > 0 && <>
         <span className="small muted">{s.t('brewSub')}</span>
         {brews.map(({ g, v }) => (
           <a key={g.slug} className="guide-link" href={s.href(`/guide/${g.slug}`)}>
-            <b>{v.emoji && <span aria-hidden="true">{v.emoji} </span>}{s.choiceValue(v)}</b>
+            <b>{s.choiceValue(v)}</b>
             <span className="small muted">{g.brew!.recipe[s.lang]}</span>
           </a>
         ))}

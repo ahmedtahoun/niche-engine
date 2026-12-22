@@ -1,20 +1,12 @@
 // Health check for uptime monitors and the hosting platform. Reveals no data,
 // only whether parts are up and which build is running.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { bostaEnabled } from '@/lib/bosta';
 import { NextResponse } from 'next/server';
 import { allNiches } from '@/lib/niches';
+import { revision } from '@/lib/seo';
 import { store } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
-
-const revision = (() => {
-  for (const dir of [process.cwd(), join(process.cwd(), '..', '..')]) {
-    try { return readFileSync(join(dir, 'REVISION'), 'utf8').trim().slice(0, 7); } catch { /* next */ }
-  }
-  return 'dev';
-})();
 
 export async function GET() {
   const s = store();
@@ -22,7 +14,7 @@ export async function GET() {
   const missing = dbUp ? await s.missingMigrations() : [];
   return NextResponse.json({
     ok: dbUp,
-    revision,
+    revision: revision()?.slice(0, 7) ?? 'dev',
     niches: Object.keys(allNiches()),
     database: s.kind === 'supabase' ? (dbUp ? 'supabase' : 'supabase_unreachable') : 'demo',
     migrations: missing.length ? `run in Supabase: ${missing.join(', ')}` : 'ok',

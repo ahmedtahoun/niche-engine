@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { freshStore } from './helpers.ts';
 import { guidesFor } from '../src/lib/guides.ts';
 import { getNiche } from '../src/lib/niches.ts';
-import { indexNowKey, publicUrls, submitIndexNow, verificationFor } from '../src/lib/seo.ts';
+import { indexNowKey, publicUrls, revision, submitAllOnNewRevision, submitIndexNow, verificationFor } from '../src/lib/seo.ts';
 
 const coffee = getNiche('coffee')!;
 
@@ -33,6 +33,33 @@ test('IndexNow: stable key from the secret, own key allowed, only this domain, p
   assert.deepEqual(sent[0].body.urlList, ['https://cairoroast.com/p/x'], 'other hosts are never sent');
   const orig = console.error; console.error = () => {};
   try { assert.equal(await submitIndexNow(coffee, ['https://cairoroast.com/'], (async () => { throw new Error('down'); }) as unknown as typeof fetch, { NODE_ENV: 'production' }), false); } finally { console.error = orig; }
+});
+
+test('IndexNow after a deploy on Cloudflare: every page once per version, again for the next one, and again if it failed', async () => {
+  freshStore();
+  assert.equal(revision({}), null, 'development');
+  assert.equal(revision({ SENTRY_RELEASE: '264d1ed4af0db11a2fb893da8bb37f8fa44b97f4' }), '264d1ed4af0d');
+  const old = { fetch: globalThis.fetch, rel: process.env.SENTRY_RELEASE, node: process.env.NODE_ENV, err: console.error };
+  const sent: string[][] = [];
+  let status = 500;
+  globalThis.fetch = (async (_url: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body)).urlList); return new Response('', { status }); }) as unknown as typeof fetch;
+  console.error = () => {};
+  Object.assign(process.env, { NODE_ENV: 'production', SENTRY_RELEASE: 'a'.repeat(40) });
+  try {
+    await submitAllOnNewRevision([coffee]);
+    status = 202;
+    await submitAllOnNewRevision([coffee]);
+    assert.equal(sent.length, 2, 'a failed notice is sent again');
+    assert.deepEqual(sent[1], await publicUrls(coffee));
+    await submitAllOnNewRevision([coffee]);
+    assert.equal(sent.length, 2, 'once per version');
+    process.env.SENTRY_RELEASE = 'b'.repeat(40);
+    await submitAllOnNewRevision([coffee]);
+    assert.equal(sent.length, 3, 'a new version tells them again');
+  } finally {
+    globalThis.fetch = old.fetch; console.error = old.err;
+    for (const [k, v] of [['SENTRY_RELEASE', old.rel], ['NODE_ENV', old.node]] as const) { if (v === undefined) delete process.env[k]; else Object.assign(process.env, { [k]: v }); }
+  }
 });
 
 test('public URLs for IndexNow: home, products, box, guides, in Arabic and English', async () => {

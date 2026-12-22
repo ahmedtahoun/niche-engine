@@ -14,8 +14,8 @@
       "accent": "#C8963E"
     },
     "tagline": {
-      "ar": "قهوة مختصة من محامص مصرية ☕",
-      "en": "Specialty coffee from Egyptian roasters ☕"
+      "ar": "قهوة مختصة من محامص مصرية",
+      "en": "Specialty coffee from Egyptian roasters"
     },
     "about": {
       "ar": "محمصة القاهرة متجر قهوة مختصة: بنختار كل قهوة بنفسنا من محامص مختصة شريكة في مصر، وبنوصّلهالك طازة في كيس محمصة القاهرة لحد باب البيت.",
@@ -258,12 +258,12 @@
   "trust": [],
   "hero": {
     "title": {
-      "ar": "قهوة مختصة من المحمصة لباب بيتك ☕",
-      "en": "Specialty coffee, from the roastery to your door ☕"
+      "ar": "قهوة مختصة من محامص مصرية",
+      "en": "Specialty coffee from Egyptian roasters"
     },
     "subtitle": {
-      "ar": "قهوة مختصة مختارة: بلندات وقهوة أحادية المصدر من إثيوبيا والبرازيل وكولومبيا والسلفادور. حبوب كاملة طازة في أكياس مقفولة. ادفع عند الاستلام.",
-      "en": "Selected specialty coffee: blends and single origins from Ethiopia, Brazil, Colombia and El Salvador. Fresh whole beans in sealed bags. Pay on delivery."
+      "ar": "بلندات وقهوة من إثيوبيا والبرازيل وكولومبيا والسلفادور، بنختارها بنفسنا. توصلك حبوب كاملة لحد باب البيت.",
+      "en": "Blends and single origins from Ethiopia, Brazil, Colombia and El Salvador, picked by us. Whole beans, delivered to your door."
     },
     "cta": {
       "ar": "اختار قهوتك",
@@ -271,62 +271,70 @@
     },
     "badges": [
       {
-        "ar": "🫘 حبوب كاملة طازة",
-        "en": "🫘 Fresh whole beans"
+        "ar": "كاش عند الاستلام",
+        "en": "Cash on delivery"
       },
       {
-        "ar": "💵 الدفع عند الاستلام",
-        "en": "💵 Cash on delivery"
+        "ar": "توصيل لكل مصر",
+        "en": "Delivery across Egypt"
       },
       {
-        "ar": "🚚 لكل مصر",
-        "en": "🚚 All of Egypt"
+        "ar": "شحن مجاني من 800 ج",
+        "en": "Free delivery from EGP 800"
       }
-    ],
-    "images": [
-      "/products/coffee/lifestyle-bags.webp",
-      "/products/coffee/ethiopia-guji.webp",
-      "/products/coffee/chrome.webp"
     ]
   },
-  "steps": [
-    {
-      "emoji": "☕",
-      "ar": "اختار قهوتك",
-      "en": "Pick your coffee",
-      "text": {
-        "ar": "على ذوقك: شوكولاتة، فواكه أو مكسرات",
-        "en": "By taste: chocolate, fruity or nutty"
-      }
+  "bags": {
+    "dir": "/brands/coffee/bags",
+    "colors": {
+      "amber": "#D0A24C",
+      "chrome": "#646D73",
+      "sienna": "#A0522D",
+      "neutron": "#5B4A8A",
+      "ethiopia-guji": "#5F6E31",
+      "ethiopia-limu": "#AD5519",
+      "brazil-red-catuai": "#A4525A",
+      "colombia-castillo": "#26716A",
+      "el-salvador": "#2D5B88"
     },
-    {
-      "emoji": "📲",
-      "ar": "اطلب في دقيقة",
-      "en": "Order in a minute",
-      "text": {
-        "ar": "برقم موبايلك، من غير تسجيل طويل",
-        "en": "With your phone number, no long sign-up"
-      }
+    "hero": [
+      "sienna",
+      "amber",
+      "ethiopia-guji"
+    ]
+  },
+  "why": {
+    "title": {
+      "ar": "ليه محمصة القاهرة؟",
+      "en": "Why Cairo Roast?"
     },
-    {
-      "emoji": "🚚",
-      "ar": "بتوصلك في 2–4 أيام",
-      "en": "Arrives in 2–4 days",
-      "text": {
-        "ar": "لكل محافظات مصر مع بوسطة",
-        "en": "To every governorate with Bosta"
+    "points": [
+      {
+        "ar": "بنختار كل قهوة بنفسنا",
+        "en": "We pick every coffee ourselves",
+        "text": {
+          "ar": "من محامص مختصة شريكة في مصر.",
+          "en": "From partner specialty roasteries in Egypt."
+        }
+      },
+      {
+        "ar": "حبوب كاملة في كيس مقفول",
+        "en": "Whole beans in a sealed bag",
+        "text": {
+          "ar": "ريحتها بتفضل أطول. اطحن على قد الكوباية.",
+          "en": "They keep their aroma longer. Grind just enough for each cup."
+        }
+      },
+      {
+        "ar": "ادفع لما القهوة توصلك",
+        "en": "Pay when it arrives",
+        "text": {
+          "ar": "كاش للمندوب، في 2–4 أيام لكل مصر مع بوسطة.",
+          "en": "Cash to the courier, in 2–4 days anywhere in Egypt with Bosta."
+        }
       }
-    },
-    {
-      "emoji": "💵",
-      "ar": "ادفع عند الاستلام",
-      "en": "Pay on delivery",
-      "text": {
-        "ar": "كاش للمندوب لما القهوة توصل",
-        "en": "Cash to the courier when it arrives"
-      }
-    }
-  ],
+    ]
+  },
   "noteEmoji": {
     "شوكولاتة": "🍫",
     "chocolate": "🍫",

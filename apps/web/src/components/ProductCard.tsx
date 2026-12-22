@@ -8,8 +8,8 @@ import { Art } from './Art';
 import { QuickAddButton } from './QuickAdd';
 import { Notes } from './Taste';
 
-/** tags: words the home page filter matches (taste family, category). quick: show the "+ Add" button (needs QuickAddSheet on the page). */
-export function ProductCard({ p, seller: sl, s, tags, quick }: { p: Product; seller: Seller; s: Speaker; tags?: string; quick?: boolean }) {
+/** quick: show the "+ Add" button (needs QuickAddSheet on the page). */
+export function ProductCard({ p, seller: sl, s, quick }: { p: Product; seller: Seller; s: Speaker; quick?: boolean }) {
   const r = priceRange(p);
   const sale = saleOf(p);
   const cfg = getNiche(p.niche);
@@ -25,7 +25,7 @@ export function ProductCard({ p, seller: sl, s, tags, quick }: { p: Product; sel
     : p.ribbon ? <span className={`${cls} r-${p.ribbon}`}>{s.t(`ribbon.${p.ribbon}` as 'ribbon.new')}</span>
     : sale.off > 0 ? <span className={`${cls} r-sale`}>{s.t('off', { n: sale.off })}</span> : null;
   return (
-    <div className="cardw" data-f={tags}>
+    <div className="cardw">
     <Link href={s.href(`/p/${p.slug}`)} className={`card${quick && !out ? ' has-qa' : ''}${out ? ' out' : ''}`}>
       <div className="pimg">
         <Art kind={p.art} color={p.color} image={p.images?.[0]} alt={s.product(p)} />

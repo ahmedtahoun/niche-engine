@@ -174,9 +174,11 @@ export interface NicheConfig {
   /** Arabic voice: "f" speaks to women (اختاري), default speaks to everyone (اختار). */
   voice?: 'f' | 'm';
   /** Photo hero at the top of the home page (otherwise the first bundle is the hero). */
-  hero?: { title: Bilingual; subtitle: Bilingual; cta: Bilingual; badges?: Bilingual[]; images: string[] };
-  /** "How it works" steps on the home page, each with an emoji. */
-  steps?: (Bilingual & { emoji: string; text: Bilingual })[];
+  hero?: { title: Bilingual; subtitle: Bilingual; cta: Bilingual; badges?: Bilingual[] };
+  /** Bags cut out of their photos (scripts/cut-bags.mjs): <dir>/<product slug>.webp, the arch colour behind each, and the three in the hero (front one first). Turns on the arch design. */
+  bags?: { dir: string; colors: Record<string, string>; hero: string[] };
+  /** "Why us" on the home page: true, short statements. */
+  why?: { title: Bilingual; points: (Bilingual & { text: Bilingual })[] };
   /** Emoji shown before tasting notes that contain a word (Arabic or English), e.g. { "شوكولاتة": "🍫" }. */
   noteEmoji?: Record<string, string>;
   /** Short trust promises shown on the home page (only true ones). */

@@ -61,30 +61,6 @@ export function Art({ kind, color, kitColors, image, alt = '', label }: { kind: 
   );
 }
 
-/** Round curator's stamp for product photos: the brand mark in the middle, the pick line over the top, the brand name upright along the bottom. */
-export function PickSeal({ text, under, logo, rtl }: { text: string; under: string; logo?: string; rtl: boolean }) {
-  return (
-    <svg className="pick-seal" viewBox="0 0 120 120" role="img" aria-label={text}>
-      <defs>
-        <path id="seal-top" d="M19 60 A41 41 0 0 1 101 60" />
-        <path id="seal-bottom" d="M11.5 60 A48.5 48.5 0 0 0 108.5 60" />
-      </defs>
-      <circle cx="60" cy="60" r="57" fill="var(--base)" />
-      <circle cx="60" cy="60" r="53" fill="none" stroke="var(--primary)" strokeWidth="2.2" />
-      <circle cx="60" cy="60" r="30" fill="none" stroke="var(--primary)" strokeWidth="1" strokeDasharray="2 2.4" />
-      <text fontSize={rtl ? 12 : 10.5} fontWeight="800" letterSpacing={rtl ? 0 : 1.2} fill="var(--primary)" direction={rtl ? 'rtl' : 'ltr'}>
-        <textPath href="#seal-top" startOffset="50%" textAnchor="middle">{text}</textPath>
-      </text>
-      <text fontSize={rtl ? 9 : 10} fontWeight="700" letterSpacing={rtl ? 1.4 : 0} fill="var(--ink, #24160F)" direction={rtl ? 'ltr' : 'rtl'}>
-        <textPath href="#seal-bottom" startOffset="50%" textAnchor="middle">{under}</textPath>
-      </text>
-      <text x="10" y="63.5" fontSize="8" fill="var(--primary)" textAnchor="middle">✦</text>
-      <text x="110" y="63.5" fontSize="8" fill="var(--primary)" textAnchor="middle">✦</text>
-      {logo && <image href={logo} x="45" y="40" width="30" height="36" />}
-    </svg>
-  );
-}
-
 /** Up to three bundle parts drawn as one group (any niche). */
 export function BundleArt({ parts }: { parts: { art: ArtKind; color: string }[] }) {
   const slots = [

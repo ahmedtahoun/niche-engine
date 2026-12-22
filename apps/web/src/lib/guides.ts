@@ -16,6 +16,10 @@ export interface Guide {
   priceTable?: boolean;
   /** Products to suggest under the guide. */
   related?: { family?: string; category?: string };
+  /** Coffees this page is about, in this order (sold-out ones too): the price table and the cards show only these. */
+  products?: string[];
+  /** First published, when the text changed later. */
+  published?: string;
   updated: string;
 }
 
@@ -74,12 +78,13 @@ const COFFEE: Guide[] = [
     sections: [
       { h: { ar: 'ليه الطحنة مهمة؟', en: 'Why grind size matters' }, p: { ar: 'الطحنة الناعمة زيادة عن اللزوم بتطلع قهوة مرة. الخشنة زيادة بتطلع قهوة خفيفة وحامضة. الطحنة المظبوطة بتطلع الحلاوة والنكهات.', en: 'Too fine tastes bitter; too coarse tastes weak and sour. The right grind brings out sweetness and flavour.' } },
       { h: { ar: 'الجدول', en: 'The chart' }, p: { ar: 'كنكة: ناعم جداً · اسبريسو: ناعم · موكا بوت: ناعم متوسط · V60 وفلتر: متوسط · مكنة تقطير: متوسط · فرنش بريس: خشن · كولد برو: خشن جداً.', en: 'Turkish: extra fine · Espresso: fine · Moka pot: fine-medium · V60 and filter: medium · Drip machine: medium · French press: coarse · Cold brew: extra coarse.' } },
-      { h: { ar: 'اطحن قبل التحضير', en: 'Grind just before brewing' }, p: { ar: 'القهوة المطحونة بتفقد ريحتها أسرع من الحبوب. لو عندك مطحنة اشتري حبوب كاملة واطحن على قد الكوباية. لو مفيش، اطلبها مطحونة على طريقة تحضيرك بعد الطلب على طول، واشربها في أول أسبوعين.', en: 'Ground coffee loses aroma faster than beans. With a grinder, buy whole beans and grind per cup. Without one, order it ground for your brewing method right after you order, and drink it within two weeks.' } },
+      { h: { ar: 'اطحن قبل التحضير', en: 'Grind just before brewing' }, p: { ar: 'القهوة المطحونة بتفقد ريحتها أسرع من الحبوب. لو عندك مطحنة اشتري حبوب كاملة واطحن على قد الكوباية. لو مفيش، اطحن الحبوب عند أي محل بن قريب منك على طريقة تحضيرك، واشربها في أول أسبوعين.', en: 'Ground coffee loses aroma faster than beans. With a grinder, buy whole beans and grind per cup. Without one, have a local coffee shop grind the beans for your brewing method, and drink it within two weeks.' } },
     ],
     faq: [
       { q: { ar: 'ينفع أعمل قهوة تركي من بن مختص؟', en: 'Can I make Turkish coffee from specialty beans?' }, a: { ar: 'أيوه، لو اتطحن ناعم جداً. الطعم هيبقى أوضح وأحلى من البن العادي.', en: 'Yes, if it is ground extra fine. It will taste clearer and sweeter than regular coffee.' } },
     ],
-    updated: '2026-11-11',
+    published: '2026-11-11',
+    updated: '2026-12-22',
   },
   {
     slug: 'keep-coffee-fresh',
@@ -110,7 +115,7 @@ const COFFEE: Guide[] = [
       en: 'For each cup: one heaped small spoon (about 7 g) of extra-fine coffee, one cup of cold water, and sugar to taste. Stir only before heating, keep the heat low until the foam rises, and take it off before it boils.',
     },
     sections: [
-      { h: { ar: 'الطحنة أهم حاجة', en: 'The grind matters most' }, p: { ar: 'القهوة التركي محتاجة طحنة ناعمة جداً زي البودرة. لو الطحنة أخشن، الوش مش هيطلع والطعم هيبقى خفيف. لو بتشتري بن مختص اطلبه مطحون "كنكة"، أو اطحنه في البيت بمطحنة بتوصل للنعومة دي.', en: 'Turkish coffee needs an extra-fine, powder-like grind. Coarser coffee gives little foam and a thin taste. Order specialty coffee ground for the kanaka, or grind it at home with a grinder that goes that fine.' } },
+      { h: { ar: 'الطحنة أهم حاجة', en: 'The grind matters most' }, p: { ar: 'القهوة التركي محتاجة طحنة ناعمة جداً زي البودرة. لو الطحنة أخشن، الوش مش هيطلع والطعم هيبقى خفيف. البن المختص عندنا حبوب كاملة: اطحنه "كنكة" عند أي محل بن قريب منك، أو اطحنه في البيت بمطحنة بتوصل للنعومة دي.', en: 'Turkish coffee needs an extra-fine, powder-like grind. Coarser coffee gives little foam and a thin taste. Our specialty coffee comes as whole beans: have a local coffee shop grind it for the kanaka, or grind it at home with a grinder that goes that fine.' } },
       { h: { ar: 'المقادير', en: 'Amounts' }, p: { ar: 'فنجان القهوة التركي حوالي 70–80 مل. حط معلقة صغيرة مليانة بن لكل فنجان، وزوّد شوية لو بتحبها أتقل. استخدم مية ساقعة، والسكر يتحط مع المية قبل النار.', en: 'A Turkish coffee cup holds about 70–80 ml. Use one heaped small spoon of coffee per cup, a little more if you like it stronger. Start with cold water and add any sugar before heating.' } },
       { h: { ar: 'على النار', en: 'On the heat' }, p: { ar: 'قلّب المية والبن والسكر كويس قبل ما تحط الكنكة على النار، وبعد كده متقلبش تاني. خلي النار هادية: الوش بيتكوّن على مهله. أول ما الوش يبدأ يعلى ناحية الحرف، شيل الكنكة وصب الوش الأول في الفناجين وبعدين القهوة.', en: 'Stir the water, coffee and sugar well before the kanaka goes on the heat, then do not stir again. Keep the heat low so the foam builds slowly. As soon as the foam starts climbing to the rim, take it off, spoon the foam into the cups first, then pour the coffee.' } },
       { h: { ar: 'أنهي بن ينفع للتركي؟', en: 'Which beans suit Turkish coffee?' }, p: { ar: 'البلندات بنكهات الشوكولاتة والمكسرات وقوام غني بتدي فنجان تركي تقيل ومريح، وده الطعم اللي أغلب الناس متعودة عليه. القهوة أحادية المصدر بنكهات الفواكه بتدي فنجان أخف وطعم مختلف لو حابب تجرب.', en: 'Blends with chocolate and nut notes and a rich body make a full, comforting Turkish cup, the taste most people know. Fruity single origins give a lighter, different cup if you want to experiment.' } },
@@ -121,7 +126,8 @@ const COFFEE: Guide[] = [
       { q: { ar: 'البن المطحون للكنكة يفضل طازة قد إيه؟', en: 'How long does coffee ground for the kanaka stay fresh?' }, a: { ar: 'أحلى طعم في أول أسبوعين بعد الطحن، في كيس مقفول بعيد عن الشمس والرطوبة.', en: 'It tastes best within about two weeks of grinding, kept sealed away from sunlight and moisture.' } },
     ],
     related: { family: 'chocolate' },
-    updated: '2026-11-12',
+    published: '2026-11-12',
+    updated: '2026-12-22',
   },
   {
     slug: 'buy-specialty-coffee-online-egypt',
@@ -129,21 +135,22 @@ const COFFEE: Guide[] = [
     title: { ar: 'إزاي تشتري بن مختص أونلاين في مصر؟', en: 'How to buy specialty coffee online in Egypt' },
     description: { ar: 'تعرف البن المختص الكويس من الوصف قبل ما تطلبه: المحمصة، المنشأ، النكهات، الطحنة، والتغليف.', en: 'How to judge specialty coffee from its listing before you order: roaster, origin, tasting notes, grind and packaging.' },
     short: {
-      ar: 'دوّر على اسم المحمصة، ومنشأ البن أو نوع البلند، والنكهات المكتوبة، واطلبه مطحون على طريقة تحضيرك أو حبوب لو عندك مطحنة. ابدأ بـ 250 جم، وفضّل الدفع عند الاستلام لو أول مرة تطلب من المكان.',
-      en: 'Look for the roaster’s name, the origin or blend type, and the tasting notes, and order it ground for your brewing method, or as beans if you have a grinder. Start with 250 g, and prefer cash on delivery the first time you order from a shop.',
+      ar: 'دوّر على اسم المحمصة، ومنشأ البن أو نوع البلند، والنكهات المكتوبة، واتأكد هو حبوب كاملة ولا مطحون. إحنا بنبيع حبوب كاملة بس. ابدأ بـ 250 جم، وفضّل الدفع عند الاستلام لو أول مرة تطلب من المكان.',
+      en: 'Look for the roaster’s name, the origin or blend type, and the tasting notes, and check whether it comes as whole beans or ground. We sell whole beans only. Start with 250 g, and prefer cash on delivery the first time you order from a shop.',
     },
     sections: [
       { h: { ar: 'اسم المحمصة والمنشأ', en: 'Roaster and origin' }, p: { ar: 'البن المختص بيبقى معروف مين حمّصه ومنين جه: بلد زي إثيوبيا أو البرازيل أو كولومبيا، وأحياناً المنطقة والسلالة وطريقة المعالجة. كل ما المعلومات أوضح، كل ما ده علامة على جودة واهتمام.', en: 'Specialty coffee states who roasted it and where it comes from: a country such as Ethiopia, Brazil or Colombia, sometimes the region, variety and process. Clearer information is a good sign of quality and care.' } },
       { h: { ar: 'النكهات والقوام', en: 'Tasting notes and body' }, p: { ar: 'الوصف الكويس بيقولك الطعم: شوكولاتة ومكسرات، كراميل، أو فواكه وزهور، ومعاه القوام والحموضة. اختار حسب الطعم اللي بتحبه مش حسب الاسم.', en: 'A good listing tells you the taste: chocolate and nuts, caramel, or fruit and florals, plus body and acidity. Choose by the taste you enjoy, not by the name.' } },
-      { h: { ar: 'الطحنة والتغليف', en: 'Grind and packaging' }, p: { ar: 'اطلب الطحنة المناسبة لطريقتك: كنكة، اسبريسو، موكا، فلتر أو فرنش بريس. البن بيتحفظ أحسن في كيس مقفول بصمام، والحبوب الكاملة بتفضل طازة أطول من المطحونة.', en: 'Ask for the grind that fits your method: kanaka, espresso, moka pot, filter or French press. Coffee keeps best in a sealed bag with a valve, and whole beans stay fresh longer than ground coffee.' } },
+      { h: { ar: 'الطحنة والتغليف', en: 'Grind and packaging' }, p: { ar: 'قهوتنا بتوصلك حبوب كاملة. لو معندكش مطحنة، اطحنها عند أي محل بن قريب منك على طريقتك: كنكة، اسبريسو، موكا، فلتر أو فرنش بريس. البن بيتحفظ أحسن في كيس مقفول بصمام، والحبوب الكاملة بتفضل طازة أطول من المطحونة.', en: 'Our coffee comes as whole beans. Without a grinder, have a local coffee shop grind it for your method: kanaka, espresso, moka pot, filter or French press. Coffee keeps best in a sealed bag with a valve, and whole beans stay fresh longer than ground coffee.' } },
       { h: { ar: 'الكمية والدفع', en: 'Quantity and payment' }, p: { ar: 'جرّب 250 جم من أكتر من نوع، أو صندوق اكتشاف، وبعدين خد الكيلو من اللي حبيته. الدفع عند الاستلام بيديك ثقة في أول طلب، واعرف مصاريف الشحن قبل ما تأكد.', en: 'Try 250 g of a few coffees, or a discovery box, then buy the kilo of your favourite. Cash on delivery gives you confidence on a first order; check the delivery fee before you confirm.' } },
     ],
     faq: [
       { q: { ar: 'سعر البن المختص في مصر بيتحدد بإيه؟', en: 'What sets the price of specialty coffee in Egypt?' }, a: { ar: 'المنشأ والجودة وندرة البن، والقهوة أحادية المصدر غالباً أغلى من البلندات. قارن السعر لكل 100 جم بين الأحجام.', en: 'Origin, grade and rarity; single origins usually cost more than blends. Compare the price per 100 g across sizes.' } },
-      { q: { ar: 'أطلب حبوب ولا مطحون؟', en: 'Should I order beans or ground coffee?' }, a: { ar: 'حبوب لو عندك مطحنة لأنها بتفضل طازة أطول، ومطحون على طريقتك لو مفيش مطحنة.', en: 'Beans if you have a grinder, since they stay fresh longer; ground for your method if you do not.' } },
+      { q: { ar: 'أطلب حبوب ولا مطحون؟', en: 'Should I order beans or ground coffee?' }, a: { ar: 'الحبوب بتفضل طازة أطول، وإحنا بنبيع حبوب كاملة بس. لو مفيش مطحنة، اطحن كمية صغيرة على طريقتك عند أي محل بن قريب منك.', en: 'Beans stay fresh longer, and we sell whole beans only. If you have no grinder, have a local coffee shop grind a small amount for your method.' } },
     ],
     related: { category: 'blends' },
-    updated: '2026-11-12',
+    published: '2026-11-12',
+    updated: '2026-12-22',
   },
   {
     slug: 'espresso-beans-home',
@@ -276,6 +283,76 @@ const COFFEE: Guide[] = [
     ],
     related: { family: 'fruity' },
     updated: '2026-11-14',
+  },
+  {
+    slug: 'moka-pot',
+    emoji: '🔥',
+    title: { ar: 'طريقة عمل القهوة في الموكا بوت خطوة بخطوة', en: 'How to make coffee in a moka pot, step by step' },
+    description: { ar: 'الكمية والطحنة والنار لقهوة موكا بوت من غير مرارة، والفرق بينها وبين الاسبريسو، وأنهي بن يناسبها.', en: 'Dose, grind and heat for moka pot coffee without bitterness, how it differs from espresso, and which beans suit it.' },
+    short: {
+      ar: 'املأ الخزان مية سخنة لحد تحت صمام الأمان، واملأ السلة بن مطحون ناعم متوسط من غير ما تضغطه، وسيبها على نار هادية. أول ما القهوة تفتح لونها وتبدأ تكركر، شيلها من على النار.',
+      en: 'Fill the base with hot water to just below the safety valve, fill the basket with fine-medium coffee without pressing it, and use a low heat. When the coffee turns pale and starts to gurgle, take it off the heat.',
+    },
+    sections: [
+      { h: { ar: 'الخطوات', en: 'The steps' }, p: { ar: 'سخّن المية الأول وصبها في الخزان لحد تحت الصمام. ركّب السلة واملاها بن وسوّي الوش من غير ضغط. اقفل الموكا كويس وانت ماسك الجزء السخن بفوطة، وحطها على نار هادية والغطا مفتوح. القهوة هتطلع بالراحة، وأول ما لونها يفتح وتسمع كركرة شيلها وقلّبها وصبها.', en: 'Heat the water first and pour it into the base, up to just below the valve. Fit the basket, fill it with coffee and level it without pressing. Hold the hot base with a towel, screw the pot shut and put it on a low heat with the lid open. The coffee rises slowly; when it turns pale and gurgles, take it off, stir and pour.' } },
+      { h: { ar: 'الطحنة والكمية', en: 'Grind and dose' }, p: { ar: 'الطحنة ناعم متوسط: أخشن من الاسبريسو وأنعم من الـ V60. الكمية بيحددها حجم السلة: املاها للآخر واستخدم مقاس الموكا المناسب لعدد الفناجين، لأن نص سلة بتطلع قهوة خفيفة.', en: 'Grind fine-medium: coarser than espresso and finer than V60. The basket sets the dose: fill it completely and use a pot size that matches the number of cups, since a half-full basket brews weak coffee.' } },
+      { h: { ar: 'موكا بوت ولا اسبريسو؟', en: 'Moka pot or espresso?' }, p: { ar: 'الموكا بتطلع قهوة مركزة وتقيلة، بس بضغط أقل بكتير من مكنة الاسبريسو، فمش هتلاقي نفس الكريمة. لو بتحب اللاتيه في البيت من غير مكنة، الموكا مع لبن سخن بديل عملي.', en: 'A moka pot makes strong, heavy coffee, but at far lower pressure than an espresso machine, so you won’t get the same crema. For a latte at home without a machine, moka coffee with hot milk is a practical alternative.' } },
+      { h: { ar: 'أنهي بن ينفع للموكا؟', en: 'Which beans suit a moka pot?' }, p: { ar: 'البلندات بنكهات الشوكولاتة والمكسرات وحموضة هادية بتطلع ناعمة في الموكا، سادة أو باللبن. القهوة الفاكهية تنفع برضه، بس حموضتها هتبان أكتر.', en: 'Blends with chocolate and nut notes and gentle acidity come out smooth in a moka pot, black or with milk. Fruity coffees work too, but their acidity shows more.' } },
+    ],
+    faq: [
+      { q: { ar: 'قهوة الموكا بوت طالعة مرة، ليه؟', en: 'Why is my moka pot coffee bitter?' }, a: { ar: 'غالباً النار عالية، أو الطحنة ناعمة زيادة، أو الموكا فضلت على النار بعد الكركرة. هدّي النار واطحن أخشن شوية وشيلها بدري.', en: 'Usually the heat is too high, the grind is too fine, or the pot stayed on after gurgling. Lower the heat, grind a little coarser and take it off earlier.' } },
+      { q: { ar: 'أضغط البن في السلة زي الاسبريسو؟', en: 'Should I tamp the coffee like espresso?' }, a: { ar: 'لأ. سوّي الوش بس. الضغط بيصعّب مرور المية وبيطلع قهوة مرة.', en: 'No, just level it. Pressing makes it hard for water to pass and gives bitter coffee.' } },
+      { q: { ar: 'ليه مية سخنة مش ساقعة؟', en: 'Why start with hot water?' }, a: { ar: 'علشان الموكا تقعد وقت أقل على النار، فالبن في السلة ما يسخنش زيادة قبل ما القهوة تطلع.', en: 'The pot spends less time on the heat, so the coffee in the basket doesn’t overheat before it brews.' } },
+    ],
+    related: { family: 'chocolate' },
+    updated: '2026-12-22',
+  },
+  {
+    slug: 'brazilian-colombian-ethiopian-coffee',
+    emoji: '🌍',
+    title: { ar: 'الفرق بين القهوة البرازيلي والكولومبي والإثيوبي', en: 'Brazilian vs Colombian vs Ethiopian coffee: what is the difference?' },
+    description: { ar: 'مقارنة بسيطة في الطعم والقوام والحموضة، وأنهي بن تختار لطريقة تحضيرك، بأسعار اليوم.', en: 'A simple comparison of taste, body and acidity, which one suits your brewing method, and today’s prices.' },
+    short: {
+      ar: 'البرازيلي غالباً مكسرات وشوكولاتة بحموضة منخفضة، والكولومبي غالباً متوازن بكراميل وفواكه، والإثيوبي غالباً فواكه وزهور وشاي. دي قاعدة عامة: النكهات المكتوبة على الكيس أدق من اسم البلد.',
+      en: 'Brazilian coffee is usually nutty and chocolatey with low acidity, Colombian is usually balanced with caramel and fruit, and Ethiopian is usually fruity, floral and tea-like. These are general rules: the notes on the bag tell you more than the country.',
+    },
+    sections: [
+      { h: { ar: 'القهوة البرازيلي', en: 'Brazilian coffee' }, p: { ar: 'لو بتحب القهوة الناعمة ابدأ بيها. البرازيل سيرادو عندنا بنكهات بندق محمص وقصب السكر وعين جمل، بحموضة منخفضة وقوام كريمي. بتنفع للاسبريسو والموكا والفرنش بريس، ومع اللبن.', en: 'Start here if you like smooth coffee. Our Brazil Cerrado has notes of roasted hazelnut, sugar cane and walnut, with low acidity and a creamy body. It suits espresso, moka pot and French press, and works with milk.' } },
+      { h: { ar: 'القهوة الكولومبي', en: 'Colombian coffee' }, p: { ar: 'في النص بين الاتنين: حلاوة واضحة ومعاها فواكه. كولومبيا كاستيو من فالي ديل كاوكا بنكهات فواكه استوائية وكراميل باللبن ويوسفي ولمسة خشب البلوط، فهي أقرب للفواكه.', en: 'Between the two: clear sweetness with some fruit. Our Colombia Castillo from Valle del Cauca has notes of tropical fruit, milk caramel, tangerine and a touch of oak, so it leans fruity.' } },
+      { h: { ar: 'القهوة الإثيوبي', en: 'Ethiopian coffee' }, p: { ar: 'الأخف والأكتر اختلافاً. إثيوبيا جوجي بنكهات توت وزهور ومشمش وزهر البرتقال، وإثيوبيا ليمو بنكهات شوكولاتة داكنة وشاي أسود وبرتقال. بتبان أحلى في الـ V60 والفلتر.', en: 'The lightest and most distinctive. Our Ethiopia Guji has berries, florals, apricot and orange blossom; Ethiopia Limu has dark chocolate, black tea and orange. Both show best in a V60 or filter.' } },
+      { h: { ar: 'أختار أنهي؟', en: 'Which should I choose?' }, p: { ar: 'بتشربها باللبن أو اسبريسو: البرازيلي. عايز حلاوة مع فواكه: الكولومبي. بتحب الطعم الفاكهي وبتحضّر فلتر: الإثيوبي. ولو محتار، جرّب 250 جم من نوعين وقارن بينهم بنفس الطريقة.', en: 'With milk or as espresso: Brazilian. Sweetness with fruit: Colombian. A fruity cup from a filter: Ethiopian. If you are unsure, try 250 g of two of them and brew both the same way.' } },
+    ],
+    faq: [
+      { q: { ar: 'أنهي أحسن للاسبريسو: البرازيلي ولا الكولومبي؟', en: 'Which is better for espresso, Brazilian or Colombian?' }, a: { ar: 'البرازيلي أسهل: حموضته منخفضة وقوامه كريمي، فالشوت بيطلع ناعم. الكولومبي بيدي شوت فاكهي أكتر، وممكن يحتاج ضبط.', en: 'Brazilian is easier: low acidity and a creamy body give a smooth shot. Colombian makes a fruitier shot and may need more adjusting.' } },
+      { q: { ar: 'أنهي واحدة حموضتها أقل؟', en: 'Which has the lowest acidity?' }, a: { ar: 'البرازيلي في الغالب. الإثيوبي والكولومبي حموضتهم أوضح، زي طعم الفاكهة.', en: 'Usually Brazilian. Ethiopian and Colombian coffees have a clearer, fruit-like acidity.' } },
+    ],
+    priceTable: true,
+    products: ['brazil-red-catuai', 'colombia-castillo', 'ethiopia-guji', 'ethiopia-limu'],
+    updated: '2026-12-22',
+  },
+  {
+    slug: 'low-acidity-chocolate-coffee',
+    emoji: '🍫',
+    title: { ar: 'قهوة حموضتها قليلة بنكهة الشوكولاتة: تختار أنهي؟', en: 'Low-acidity, chocolatey coffee: which one to choose' },
+    description: { ar: '4 قهوات بنكهات شوكولاتة ومكسرات وحموضة هادية، والفرق بينهم في القوام والطعم، بأسعار اليوم.', en: 'Four coffees with chocolate and nut notes and gentle acidity, how they differ in body and taste, and today’s prices.' },
+    short: {
+      ar: 'لو مش بتحب الطعم الحامض، اختار نكهات شوكولاتة ومكسرات وحموضة منخفضة. عندنا أمبر وسيينا والبرازيل سيرادو حموضتهم منخفضة، وكروم حموضته خفيفة وقوامه الأتقل.',
+      en: 'If you don’t enjoy sharp coffee, look for chocolate and nut notes with low acidity. Our Amber, Sienna and Brazil Cerrado are low in acidity; Chrome is mild, with the fullest body.',
+    },
+    sections: [
+      { h: { ar: 'أمبر بلند', en: 'Amber Blend' }, p: { ar: 'شوكولاتة داكنة وعسل أسود وبندق محمص، بقوام غني وحموضة منخفضة. اختاره لو عايز طعم شوكولاتة واضح.', en: 'Dark chocolate, molasses and roasted hazelnut, with a rich body and low acidity. Choose it for a clear chocolate taste.' } },
+      { h: { ar: 'كروم بلند', en: 'Chrome Blend' }, p: { ar: 'كراميل وشوكولاتة داكنة ومكسرات محمصة، بقوام غني وممتلئ وحموضة خفيفة. حلو سادة أو باللبن.', en: 'Caramel, dark chocolate and roasted nuts, with a full, rich body and mild acidity. Great black or with milk.' } },
+      { h: { ar: 'سيينا بلند', en: 'Sienna Blend' }, p: { ar: 'سكر بني وكاكاو ومكسرات محمصة، بقوام متوسط وحموضة منخفضة. أخف من أمبر وكروم.', en: 'Brown sugar, cocoa and roasted nuts, with a medium body and low acidity. Lighter than Amber and Chrome.' } },
+      { h: { ar: 'البرازيل سيرادو', en: 'Brazil Cerrado' }, p: { ar: 'بندق محمص وقصب السكر وعين جمل، بحموضة منخفضة وقوام كريمي. اختارها لو عايز قهوة أحادية المصدر وطعمها مكسرات أكتر من شوكولاتة.', en: 'Roasted hazelnut, sugar cane and walnut, with low acidity and a creamy body. Choose it for a single origin that is nuttier than it is chocolatey.' } },
+      { h: { ar: 'التحضير بيفرق برضه', en: 'Brewing matters too' }, p: { ar: 'لو القهوة طلعت حامضة، غالباً محتاجة استخلاص أكتر: اطحن أنعم شوية أو زوّد وقت التحضير. الكنكة والموكا والفرنش بريس بيبيّنوا الشوكولاتة والقوام.', en: 'If a cup tastes sour, it usually needs more extraction: grind a little finer or brew a little longer. A kanaka, moka pot or French press brings out chocolate and body.' } },
+    ],
+    faq: [
+      { q: { ar: 'يعني إيه حموضة منخفضة في القهوة؟', en: 'What does low acidity mean in coffee?' }, a: { ar: 'وصف للطعم: مفيش لسعة زي الليمون أو الفاكهة، والطعم أقرب للشوكولاتة والمكسرات. مش معلومة صحية.', en: 'It describes the taste: no lemony or fruity sharpness, and flavours closer to chocolate and nuts. It is not a health claim.' } },
+      { q: { ar: 'نكهة الشوكولاتة مضافة؟', en: 'Is the chocolate flavour added?' }, a: { ar: 'لأ. دي نكهة طبيعية بتظهر من البن نفسه ومن التحميص، من غير أي إضافات.', en: 'No. It is a natural note that comes from the beans and the roasting, with nothing added.' } },
+    ],
+    priceTable: true,
+    products: ['amber', 'chrome', 'sienna', 'brazil-red-catuai'],
+    updated: '2026-12-22',
   },
 ];
 

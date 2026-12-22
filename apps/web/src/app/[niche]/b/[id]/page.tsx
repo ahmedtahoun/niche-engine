@@ -7,7 +7,8 @@ import { PAGE_SIZES, responsive } from '@/lib/img';
 import { catalog, choicesFor, priceOf, resolveVariant } from '@/lib/catalog';
 import { speaker } from '@/lib/lang';
 import { getNiche } from '@/lib/niches';
-import { pageMeta } from '@/lib/site';
+import { bundleJsonLd } from '@/lib/product-ld';
+import { jsonLd, pageMeta } from '@/lib/site';
 import type { Metadata } from 'next';
 
 export async function generateMetadata({ params }: { params: Promise<{ niche: string; id: string }> }): Promise<Metadata> {
@@ -29,6 +30,7 @@ export default async function BundlePage({ params }: { params: Promise<{ niche: 
   if (!cfg || !bv) notFound();
   const s = await speaker(cfg);
   const egp = s.egp;
+  const ld = bundleJsonLd({ cfg, bv, s });
   const sellers = new Set(bv.parts.map((p) => p.product.sellerId)).size;
   const pickLabel = bv.pickVariantsFrom?.category === 'abaya' ? s.t('bundlePickSize') : s.t('bundlePick');
   // A choice (e.g. the grind) asked once for the whole bundle, for every part it applies to.
@@ -36,6 +38,7 @@ export default async function BundlePage({ params }: { params: Promise<{ niche: 
   const ids = [...new Set(bv.parts.map((pt) => pt.product.id))];
   return (
     <main className="page narrow">
+      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />}
       <div className="big" style={{ aspectRatio: '1 / .7' }}>
         {bv.bundle.image
           // eslint-disable-next-line @next/next/no-img-element

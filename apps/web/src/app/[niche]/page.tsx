@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!cfg) return {};
   const s = await speaker(cfg);
   const d = cfg.brand.description;
-  return pageMeta(cfg, s.lang, '/', { title: s.brand(cfg), description: d ? (s.en && d.en) || d.ar : undefined });
+  return pageMeta(cfg, s.lang, '/', { title: (cfg.brand.homeTitle && ((s.en && cfg.brand.homeTitle.en) || cfg.brand.homeTitle.ar)) || s.brand(cfg), description: d ? (s.en && d.en) || d.ar : undefined });
 }
 
 export default async function Home({ params }: P) {
@@ -36,7 +36,7 @@ export default async function Home({ params }: P) {
   const products = cat.search(cfg, { sort: 'best' });
   const text = (b?: { ar: string; en?: string }) => (b ? (s.en && b.en) || b.ar : '');
   const sellers = [...new Map(products.map((p) => [p.sellerId, cat.sellerOf(p)])).values()].filter((x) => x.about && !isHouseSeller(x, cfg));
-  const guides = [...guidesFor(cfg.id)].sort((a, b) => b.updated.localeCompare(a.updated)); // newest first
+  const guides = [...guidesFor(cfg.id)].sort((a, b) => (b.published ?? b.updated).localeCompare(a.published ?? a.updated)); // newest first
   const families = (cfg.tasteFamilies ?? []).filter((f) => products.some((p) => p.profile?.family === f.id));
   // Filter chips on the home page: taste families first, then categories (only when a niche has taste families).
   const filters = families.length ? [

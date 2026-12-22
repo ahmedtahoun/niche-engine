@@ -28,15 +28,16 @@ export default async function GuidePage({ params }: P) {
   const s = await speaker(cfg);
   const L = <T extends { ar: string; en: string }>(x: T) => (s.en ? x.en : x.ar);
   const cat = await catalog();
-  const related = g.related ? cat.search(cfg, { sort: 'best', cat: g.related.category, family: g.related.family }).slice(0, 4) : [];
+  const about = (g.products ?? []).map((x) => cat.productBySlug(cfg.id, x)).filter((x) => x !== null);
+  const related = about.length ? about : g.related ? cat.search(cfg, { sort: 'best', cat: g.related.category, family: g.related.family }).slice(0, 4) : [];
   const url = siteUrl(cfg, `/guide/${g.slug}`, s.lang);
   // Live prices (prices page): every coffee, each size, and the lowest price per 100 g of the sizes on sale.
-  const priced = g.priceTable ? cat.search(cfg, { sort: 'best' }) : [];
+  const priced = !g.priceTable ? [] : about.length ? about : cat.search(cfg, { sort: 'best' });
   const sizes = [...new Set(priced.flatMap((p) => p.variants.map((v) => v.opts?.weight ?? v.label)))].filter((x) => gramsOf(x)).sort((a, b) => gramsOf(a)! - gramsOf(b)!);
   const sizeName = (x: string) => (s.en && cfg.optionAxes?.find((a) => a.id === 'weight')?.valuesEn?.[x]) || x;
   const today = new Date().toLocaleDateString(s.en ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' });
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'Article', headline: L(g.title), description: L(g.description), inLanguage: s.lang, dateModified: g.updated, datePublished: g.updated, mainEntityOfPage: url, author: { '@type': 'Organization', name: cfg.brand.nameEn }, publisher: { '@type': 'Organization', name: cfg.brand.nameEn } },
+    { '@context': 'https://schema.org', '@type': 'Article', headline: L(g.title), description: L(g.description), inLanguage: s.lang, dateModified: g.updated, datePublished: g.published ?? g.updated, mainEntityOfPage: url, author: { '@type': 'Organization', name: cfg.brand.nameEn }, publisher: { '@type': 'Organization', name: cfg.brand.nameEn } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: L(f.q), acceptedAnswer: { '@type': 'Answer', text: L(f.a) } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: s.brand(cfg), item: siteUrl(cfg, '/', s.lang) },

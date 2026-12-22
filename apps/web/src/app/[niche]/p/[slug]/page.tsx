@@ -14,9 +14,10 @@ import { speaker } from '@/lib/lang';
 import { getNiche } from '@/lib/niches';
 import { jsonLd, pageMeta, siteUrl, waLink } from '@/lib/site';
 import { PAGE_SIZES, responsive } from '@/lib/img';
+import { productJsonLd, seoTitle, variantByGrams } from '@/lib/product-ld';
 import { ratingOf } from '@/lib/types';
 
-type P = { params: Promise<{ niche: string; slug: string }> };
+type P = { params: Promise<{ niche: string; slug: string }>; searchParams: Promise<{ weight?: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { niche, slug } = await params;
@@ -24,12 +25,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const cfg = getNiche(niche);
   if (!p || !cfg) return {};
   const s = await speaker(cfg);
-  return pageMeta(cfg, s.lang, `/p/${p.slug}`, { title: s.product(p), description: s.lead(p), image: p.images?.[0] });
+  return pageMeta(cfg, s.lang, `/p/${p.slug}`, { title: seoTitle(cfg, p, s), description: s.lead(p), image: p.images?.[0] });
 }
 
 const SIZE_CHART = [['1', '135', '56'], ['2', '140', '58'], ['3', '145', '61'], ['4', '150', '64']];
 
-export default async function ProductPage({ params }: P) {
+export default async function ProductPage({ params, searchParams }: P) {
   const { niche, slug } = await params;
   const cfg = getNiche(niche);
   const cat = await catalog();
@@ -42,6 +43,8 @@ export default async function ProductPage({ params }: P) {
   const finder = p.category === 'abaya' ? 'size' : null;
   const choices = choicesFor(cfg, p);
   const range = priceRange(p);
+  // ?weight=1000 opens the page on that bag size (the address search engines get for each size).
+  const asked = variantByGrams(p, (await searchParams).weight);
   const rating = ratingOf(p.reviews);
   const sale = saleOf(p);
   const fresh = freshnessOf(cfg, p);
@@ -49,24 +52,7 @@ export default async function ProductPage({ params }: P) {
   const lead = s.lead(p);
   const attrs = s.attrs(p);
   const faq = s.faqOf(p);
-  const productLd = {
-    '@context': 'https://schema.org', '@type': 'Product', name, description: lead, ...(p.images?.length ? { image: p.images } : {}),
-    brand: { '@type': 'Brand', name: s.seller(seller) },
-    additionalProperty: Object.entries(attrs).map(([n, value]) => ({ '@type': 'PropertyValue', name: n, value })),
-    sku: p.id, url: siteUrl(cfg, `/p/${p.slug}`, s.lang),
-    offers: {
-      '@type': 'AggregateOffer', priceCurrency: 'EGP', lowPrice: range.min, highPrice: range.max, offerCount: p.variants.length,
-      availability: p.variants.some((v) => v.stock) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: cfg.shippingEgp, currency: 'EGP' } },
-      // Coffee: unopened full-price bags within 14 days, the customer pays the return delivery (opened bags never).
-      hasMerchantReturnPolicy: cfg.returnsPolicy === 'coffee'
-        ? { '@type': 'MerchantReturnPolicy', applicableCountry: 'EG', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', merchantReturnLink: siteUrl(cfg, '/returns', s.lang) }
-        : { '@type': 'MerchantReturnPolicy', merchantReturnDays: 14, returnFees: 'https://schema.org/FreeReturn' },
-    },
-    // Only real reviews with stars count, and only when there are some.
-    ...(rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.value, reviewCount: rating.count, bestRating: 5, worstRating: 1 } } : {}),
-    ...(rating ? { review: p.reviews.filter((r) => r.stars).slice(-5).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.stars, bestRating: 5 }, reviewBody: r.text, ...(r.at ? { datePublished: r.at.slice(0, 10) } : {}) })) } : {}),
-  };
+  const productLd = productJsonLd({ cfg, p, s, seller });
   const catLabel = cfg.categories.find((c) => c.id === p.category);
   const breadcrumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: s.brand(cfg), item: siteUrl(cfg, '/', s.lang) },
@@ -135,7 +121,7 @@ export default async function ProductPage({ params }: P) {
           <span>{s.t('by', { name: '' })}<b>{s.seller(seller)}</b></span>
           <span className="muted small">· {seller.rating ? `⭐ ${seller.rating}` : s.t('partnerOf', { brand: s.brand(cfg) })}</span>
         </a>}
-        <div className="pprice num" style={{ fontSize: 21 }}>{range.min !== range.max ? s.t('from', { price: s.egp(range.min) }) : s.egp(range.min)}{sale.compareMin && <s className="was">{s.egp(sale.compareMin)}</s>}{sale.off > 0 && <span className="off">{s.t('off', { n: sale.off })}</span>}</div>
+        <div className="pprice num" style={{ fontSize: 21 }}>{asked ? s.egp(asked.price ?? p.price) : range.min !== range.max ? s.t('from', { price: s.egp(range.min) }) : s.egp(range.min)}{!asked && sale.compareMin && <s className="was">{s.egp(sale.compareMin)}</s>}{sale.off > 0 && <span className="off">{s.t('off', { n: sale.off })}</span>}</div>
         {freshText && <div className="small" style={{ color: 'var(--ok)', fontWeight: 700 }}>{freshText}</div>}
       </div>
       {facts.length > 0 && (
@@ -152,7 +138,7 @@ export default async function ProductPage({ params }: P) {
         </div>
       )}
       <TrackOnView event="ViewContent" data={{ content_ids: [p.id], content_type: 'product_group', content_name: p.en?.name ?? p.nameAr, value: Math.min(...p.variants.filter((v) => v.stock > 0).map((v) => v.price ?? p.price), range.max) }} />
-      {!isSoldOut(p) && <AddToCart niche={niche} slug={p.slug} productId={p.id} notify={cfg.brand.whatsapp ? { whatsapp: cfg.brand.whatsapp, name } : undefined} price={p.price} variants={p.variants} finder={finder} axes={cfg.optionAxes} choices={choices} freeOver={cfg.freeShippingOverEgp} coffeeReturns={cfg.returnsPolicy === 'coffee'} />}
+      {!isSoldOut(p) && <AddToCart niche={niche} slug={p.slug} productId={p.id} notify={cfg.brand.whatsapp ? { whatsapp: cfg.brand.whatsapp, name } : undefined} price={p.price} variants={p.variants} initial={asked?.opts} finder={finder} axes={cfg.optionAxes} choices={choices} freeOver={cfg.freeShippingOverEgp} coffeeReturns={cfg.returnsPolicy === 'coffee'} />}
       <div className="eta">
         <EtaPicker />
         <span>{cfg.freeShippingOverEgp ? s.t('eta.feesFree', { fee: s.egp(cfg.shippingEgp), x: s.egp(cfg.freeShippingOverEgp) }) : s.t('eta.fees', { fee: s.egp(cfg.shippingEgp) })}</span>

@@ -17,6 +17,19 @@ export function routeFor(o: { host: string; pathname: string; ids: string[]; dom
   return { kind: 'rewrite', path: `/${niche}${o.pathname === '/' ? '' : o.pathname}` };
 }
 
+/**
+ * One address per store: www.cairoroast.com and http:// go to https://cairoroast.com for good.
+ * Only for live store domains (never localhost or preview addresses). Returns the new origin, or null.
+ */
+export function canonicalOrigin(o: { host: string; proto: string | null; domains: Record<string, string> }): string | null {
+  const host = o.host.split(':')[0];
+  const own = o.domains[host];
+  if (!own) return null;
+  const bare = host.replace(/^www\./, '');
+  const target = o.domains[bare] === own ? bare : host;
+  return target !== host || o.proto === 'http' ? `https://${target}` : null;
+}
+
 export const parseDomains = (raw: string | undefined): Record<string, string> =>
   Object.fromEntries((raw ?? '').split(',').filter(Boolean).map((pair) => pair.split('=') as [string, string]));
 

@@ -81,11 +81,12 @@ function ChoicePicker({ niche, choices, picked, setPicked }: { niche: string; ch
 }
 
 /** Variants described by the niche's option axes (e.g. roast → weight). Sold-out combinations are disabled. */
-function useAxes(variants: Variant[], axes: OptionAxis[]) {
+function useAxes(variants: Variant[], axes: OptionAxis[], initial?: Record<string, string>) {
   const values = (id: string) => [...new Set(variants.map((v) => v.opts?.[id]).filter((x): x is string => Boolean(x)))];
   const fits = (v: Variant, sel: Record<string, string>, skip?: string) => axes.every((a) => a.id === skip || !sel[a.id] || v.opts?.[a.id] === sel[a.id]);
   const [sel, setSel] = useState<Record<string, string>>(() => {
     const out: Record<string, string> = {};
+    if (initial) return { ...initial };
     for (const a of axes) { const ok = values(a.id).filter((x) => variants.some((v) => v.opts?.[a.id] === x && v.stock > 0)); if (ok.length === 1 || (a.preselect && ok.length)) out[a.id] = ok[0]; }
     return out;
   });
@@ -95,14 +96,22 @@ function useAxes(variants: Variant[], axes: OptionAxis[]) {
   return { values, sel, setSel, chosen, ok, missing };
 }
 
-export function AddToCart({ niche, slug, productId, notify, price, variants, finder, axes = [], choices = [], freeOver, onAdded, detailsHref, coffeeReturns }: { niche: string; slug: string; /** For the Meta Pixel (matches the catalog feed). */ productId?: string; /** WhatsApp "tell me when it's back" for sold-out sizes. */ notify?: { whatsapp: string; name: string }; price: number; variants: Variant[]; finder: 'size' | null; axes?: OptionAxis[]; choices?: Choice[]; freeOver?: number; /** Quick-add sheet: a quantity stepper and one add button; called after adding. */ onAdded?: () => void; detailsHref?: string; /** Coffee store: the note under the buttons speaks of sealed-bag returns, not free exchange. */ coffeeReturns?: boolean }) {
+export function AddToCart({ niche, slug, productId, notify, price, variants, initial, finder, axes = [], choices = [], freeOver, onAdded, detailsHref, coffeeReturns }: { niche: string; slug: string; /** For the Meta Pixel (matches the catalog feed). */ productId?: string; /** WhatsApp "tell me when it's back" for sold-out sizes. */ notify?: { whatsapp: string; name: string }; price: number; variants: Variant[]; /** Options picked at first (from the page address), even when sold out. */ initial?: Record<string, string>; finder: 'size' | null; axes?: OptionAxis[]; choices?: Choice[]; freeOver?: number; /** Quick-add sheet: a quantity stepper and one add button; called after adding. */ onAdded?: () => void; detailsHref?: string; /** Coffee store: the note under the buttons speaks of sealed-bag returns, not free exchange. */ coffeeReturns?: boolean }) {
   const router = useRouter();
   const s = useSpeak();
   const t = s.t;
   const axisValue = (a: OptionAxis, x: string) => (s.en && a.valuesEn?.[x]) || x;
   const label = (v: Variant) => (s.en && v.labelEn) || v.label;
   const generic = axes.length > 0 && variants.some((v) => v.opts);
-  const ax = useAxes(generic ? variants : [], generic ? axes : []);
+  const ax = useAxes(generic ? variants : [], generic ? axes : [], initial);
+  // Opened on one size (?weight=1000): picking another size changes the address, so the price at the top follows.
+  const grams = initial && ax.chosen ? gramsOf(ax.chosen.opts?.weight ?? '') : null;
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (!grams || u.searchParams.get('weight') === String(grams)) return;
+    u.searchParams.set('weight', String(grams));
+    router.replace(`${u.pathname}${u.search}`, { scroll: false });
+  }, [grams, router]);
   const [picked, setPicked] = useState<Record<string, string>>({});
   const choiceMissing = choices.find((c) => !picked[c.id]);
   // Products with colors: pick a color, then a size (when there are sizes).

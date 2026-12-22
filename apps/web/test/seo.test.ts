@@ -43,9 +43,9 @@ test('public URLs for IndexNow: home, products, box, guides, in Arabic and Engli
   assert.ok(!urls.some((u) => /\/(cart|checkout|admin|order)/.test(u)));
 });
 
-test('guides: 12 complete answer pages, both languages, unique slugs, FAQ on each', () => {
+test('guides: 15 complete answer pages, both languages, unique slugs, FAQ on each', () => {
   const g = guidesFor('coffee');
-  assert.equal(g.length, 12);
+  assert.equal(g.length, 15);
   assert.equal(new Set(g.map((x) => x.slug)).size, g.length);
   for (const x of g) {
     for (const t of [x.title, x.description, x.short, ...x.sections.flatMap((s) => [s.h, s.p]), ...x.faq.flatMap((f) => [f.q, f.a])]) {
@@ -57,6 +57,16 @@ test('guides: 12 complete answer pages, both languages, unique slugs, FAQ on eac
     assert.ok(!/best (coffee )?in egypt|أحسن (بن|قهوة)[^.،"]{0,25} في مصر/i.test(JSON.stringify(x)), `${x.slug}: no "best in Egypt" claims`);
   }
   assert.ok(g.find((x) => x.slug === 'specialty-coffee-prices-egypt')?.priceTable);
+});
+
+test('guides: whole beans only, never told to order ground coffee; every coffee a page is about exists', async () => {
+  freshStore();
+  const { catalog } = await import('../src/lib/catalog.ts');
+  const cat = await catalog();
+  for (const x of guidesFor('coffee')) {
+    assert.ok(!/order (it|specialty coffee) ground|اطلبه? ?مطحون|اطلبها مطحونة/i.test(JSON.stringify(x)), `${x.slug}: we sell whole beans only`);
+    for (const slug of x.products ?? []) assert.ok(cat.productBySlug('coffee', slug), `${x.slug}: ${slug}`);
+  }
 });
 
 test('no supplier name on the store: product addresses, seller name and texts; old addresses still find the coffee', async () => {

@@ -4,13 +4,15 @@
 // ?lang=en / ?lang=ar picks the language for that page (search engines index both)
 // and remembers it in the "lang" cookie.
 import { NextResponse, type NextRequest } from 'next/server';
-import { langFromQuery, parseDomains, routeFor } from './lib/routing';
+import { canonicalOrigin, langFromQuery, parseDomains, routeFor } from './lib/routing';
 
 const NICHE_IDS = (process.env.NICHE_IDS ?? 'umrah,coffee').split(',');
 const DOMAINS = parseDomains(process.env.NICHE_DOMAINS);
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+  const home = canonicalOrigin({ host: req.headers.get('host') ?? '', proto: req.headers.get('x-forwarded-proto'), domains: DOMAINS });
+  if (home) return NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, home), 308);
   const { view, save: lang } = langFromQuery(searchParams);
   const headers = new Headers(req.headers);
   if (view) headers.set('x-lang', view);

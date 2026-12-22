@@ -26,6 +26,10 @@
       "ar": "محمصة القاهرة متجر قهوة مختصة أونلاين في مصر: حبوب قهوة مختصة مختارة، بلندات وقهوة أحادية المصدر بوزن 250 جم و1 كجم، والدفع عند الاستلام مع توصيل لكل مصر.",
       "en": "Cairo Roast is an online specialty coffee store in Egypt: selected whole-bean specialty coffee, blends and single origins in 250 g and 1 kg, with cash on delivery across Egypt."
     },
+    "homeTitle": {
+      "ar": "محمصة القاهرة: قهوة مختصة أونلاين في مصر",
+      "en": "Cairo Roast: specialty coffee beans online in Egypt"
+    },
     "pickSeal": {
       "ar": "اختيار محمصة القاهرة",
       "en": "CAIRO ROAST PICK"
@@ -37,12 +41,12 @@
     {
       "id": "blends",
       "labelAr": "بلندات",
-      "labelEn": "Blends"
+      "labelEn": "Blends", "seoTitle": { "ar": "{name}: حبوب بن مختص", "en": "{name}: specialty coffee beans" }
     },
     {
       "id": "single-origin",
       "labelAr": "أحادية المصدر",
-      "labelEn": "Single origin"
+      "labelEn": "Single origin", "seoTitle": { "ar": "قهوة {name}: حبوب أحادية المصدر", "en": "{name}: single-origin coffee beans" }
     }
   ],
   "attributes": {
@@ -69,6 +73,7 @@
     "days": 30
   },
   "shippingEgp": 75,
+  "deliveryDays": { "min": 2, "max": 4 },
   "feedCategory": "Food, Beverages & Tobacco > Beverages > Coffee",
   "freeShippingOverEgp": 800,
   "passport": {

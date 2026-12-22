@@ -100,6 +100,8 @@ export interface NicheConfig {
     ogImage?: string;
     /** One-paragraph description for search engines and AI answers. */
     description?: Bilingual;
+    /** Home page title in search results (what the store sells, with its name). Without it: the name alone. */
+    homeTitle?: Bilingual;
     /** Customer-service WhatsApp / phone, Egyptian format (e.g. 01109200150). Shown in the footer, the WhatsApp button and order pages. */
     whatsapp?: string;
     /** Meta Pixel id for this niche's site (public; shown in the page). META_PIXEL_IDS can override it. */
@@ -111,7 +113,8 @@ export interface NicheConfig {
     /** Round stamp on product photos, e.g. "Cairo Roast pick" (drawn with the logo). */
     pickSeal?: Bilingual;
   };
-  categories: { id: string; labelAr: string; labelEn?: string }[];
+  /** seoTitle: product page titles in this category; {name} is the product. */
+  categories: { id: string; labelAr: string; labelEn?: string; seoTitle?: Bilingual }[];
   attributes: {
     /** The seller bot refuses to publish a product without these. */
     required: string[];
@@ -120,6 +123,8 @@ export interface NicheConfig {
   commission: CommissionRates;
   reserve: { percent: number; days: number };
   shippingEgp: number;
+  /** Days from order to door, as promised on the store (used in structured data). */
+  deliveryDays?: { min: number; max: number };
   /** Google product category for the Meta / Google catalog feed, e.g. "Food, Beverages & Tobacco > Beverages > Coffee". */
   feedCategory?: string;
   /**

@@ -1,3 +1,4 @@
+import { countedStock } from '@/lib/types';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { catalog } from '@/lib/catalog';
@@ -101,7 +102,7 @@ export default async function SellerEditor({ params, searchParams }: { params: P
                     <tr key={p.id} className="row-link">
                       <td><Link href={`/admin/products/${p.id}`} className="stretch-link ar"><b>{p.nameAr}</b></Link><small className="sub2">{p.en?.name ?? ''}</small></td>
                       <td><Pill kind={(p.status ?? 'live') === 'live' ? 'ok' : 'mute'}>{(p.status ?? 'live') === 'live' ? 'Active' : p.status}</Pill></td>
-                      <td>{p.variants.reduce((n, v) => n + v.stock, 0)} in stock</td>
+                      <td>{p.variants.reduce((n, v) => n + countedStock(v), 0)} in stock</td>
                     </tr>
                   ))}</tbody>
                 </table></div>

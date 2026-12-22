@@ -9,7 +9,7 @@ import { gramsOf } from '@/lib/weights';
 const n = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/,/g, ''));
 const blank = (s: string) => s.trim() === '';
 
-export interface SkuRow { label: string; price: number; compareAt?: number; cost?: number; stock: number; sold30: number }
+export interface SkuRow { label: string; price: number; compareAt?: number; cost?: number; stock: number; /** Always available in the store: no stock to type. */ always?: boolean; sold30: number }
 
 export function PricingTable({ rows, low }: { rows: SkuRow[]; low: number }) {
   const grams = rows.map((r) => gramsOf(r.label));
@@ -58,7 +58,7 @@ export function PricingTable({ rows, low }: { rows: SkuRow[]; low: number }) {
             </td>
             <td className="r">{profit === null ? <span className="sub">—</span> : <b className="num">{Math.round(profit).toLocaleString('en-US')}</b>}</td>
             <td className="r">{pct === null ? <span className="sub">—</span> : <span className={`mg ${tone}`}>{Math.round(pct * 100)}%</span>}</td>
-            <td><input className={`cell ${st === 0 ? 'bad' : st <= low ? 'warn' : ''}`} name={`stock:${r.label}`} value={stock[i]} onChange={(e) => set(setStock, stock, i, e.target.value)} inputMode="numeric" aria-label={`Stock ${r.label}`} /></td>
+            <td>{r.always ? <span className="ok-t">Always available</span> : <input className={`cell ${st === 0 ? 'bad' : st <= low ? 'warn' : ''}`} name={`stock:${r.label}`} value={stock[i]} onChange={(e) => set(setStock, stock, i, e.target.value)} inputMode="numeric" aria-label={`Stock ${r.label}`} />}</td>
             <td className="r">{r.sold30}</td>
           </tr>
         );

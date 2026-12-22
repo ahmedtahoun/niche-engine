@@ -13,7 +13,7 @@ export function stockChanges(products: Product[], items: Order['items'], sign: 1
     if (!base) continue;
     const p = changed.has(i.productId) ? base : structuredClone(base);
     const v = p.variants.find((x) => x.label === variantOf(p, i.variant));
-    if (!v) continue;
+    if (!v || v.counted !== undefined) continue; // always available: nothing to count
     v.stock = Math.max(0, v.stock + sign * i.qty);
     changed.set(p.id, p);
   }

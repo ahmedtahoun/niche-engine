@@ -115,6 +115,7 @@
     "شيكولاته": "شوكولاته",
     "chocolate": "شوكولاته"
   },
+  "alwaysInStock": ["1 كجم"],
   "optionAxes": [
     {
       "id": "weight",

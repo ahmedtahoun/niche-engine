@@ -4,7 +4,7 @@ import { catalog } from '@/lib/catalog';
 import { getNiche } from '@/lib/niches';
 import { coverDays, DAYS, productStats, soldMargin } from '@/lib/product-stats';
 import { store } from '@/lib/store';
-import { ratingOf } from '@/lib/types';
+import { ratingOf, countedStock } from '@/lib/types';
 import { deleteProductAction, deleteReviewAction, saveProductForm } from '../../../actions';
 import { EGP, Pill, STATUS, pct } from '../../shared';
 import { DeleteButton, PricingTable } from '../SkuCells';
@@ -21,7 +21,7 @@ export default async function ProductEditor({ params }: { params: Promise<{ id: 
   const choiceLabel = (v: string) => cfg?.choices?.flatMap((c) => c.values).find((x) => x.id === v)?.labelEn ?? v;
   const choiceTotal = Object.values(st.choices).reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...st.daily);
-  const stock = p.variants.reduce((n, v) => n + v.stock, 0);
+  const stock = p.variants.reduce((n, v) => n + countedStock(v), 0);
   const cover = coverDays(stock, st.recent.units);
   const margin = soldMargin(st.all);
   const status = p.status ?? 'live';
@@ -53,7 +53,7 @@ export default async function ProductEditor({ params }: { params: Promise<{ id: 
 
           <section className="panel">
             <h2>Pricing & inventory</h2>
-            <PricingTable low={5} rows={p.variants.map((v) => ({ label: v.label, price: v.price ?? p.price, ...(v.compareAt ? { compareAt: v.compareAt } : {}), ...(p.cost?.[v.label] !== undefined ? { cost: p.cost[v.label] } : {}), stock: v.stock, sold30: st.byVariant[v.label]?.recent.units ?? 0 }))} />
+            <PricingTable low={5} rows={p.variants.map((v) => ({ label: v.label, price: v.price ?? p.price, ...(v.compareAt ? { compareAt: v.compareAt } : {}), ...(p.cost?.[v.label] !== undefined ? { cost: p.cost[v.label] } : {}), stock: v.stock, always: v.counted !== undefined, sold30: st.byVariant[v.label]?.recent.units ?? 0 }))} />
             <p className="hint">Type the buying price for the biggest size: the smaller sizes follow by weight until you change them. A “before” price shows the old price struck through with the discount. Buying prices are private.</p>
           </section>
 

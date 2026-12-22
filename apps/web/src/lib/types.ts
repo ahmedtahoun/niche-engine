@@ -58,6 +58,8 @@ export interface Variant {
   /** Unique option name, e.g. "أسود · 2" (what the cart and orders store). */
   label: string;
   stock: number;
+  /** Only on sizes the niche always sells (alwaysInStock): the counted stock in the database, while `stock` is always enough. Never saved. */
+  counted?: number;
   /** Set when the product comes in several colors. */
   color?: string;
   /** Size part of the option, when there is one. */
@@ -71,6 +73,9 @@ export interface Variant {
   /** Label shown on the English site (the Arabic label stays the cart and order key). */
   labelEn?: string;
 }
+
+/** Bags really counted in stock (admin totals); a size that is always available counts what the database says. */
+export const countedStock = (v: Variant) => v.counted ?? v.stock;
 
 export const RIBBONS = ['new', 'bestseller', 'limited'] as const;
 export type Ribbon = (typeof RIBBONS)[number];

@@ -164,6 +164,8 @@ export interface NicheConfig {
   reorderTrigger: string;
   /** Option axes for products whose variants carry `opts` (in display order). */
   optionAxes?: OptionAxis[];
+  /** Option values sold to order (e.g. "1 كجم"): always available, never counted down. The other sizes keep their real stock. */
+  alwaysInStock?: string[];
   /** Per-order choices that are not stocked. */
   choices?: Choice[];
   freshness?: Freshness;

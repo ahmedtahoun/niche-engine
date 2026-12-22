@@ -307,6 +307,8 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .freebar { display: grid; gap: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
 .freebar i { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .freebar i b { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s; }
+.line.extra { border-style: dashed; }
+.line.extra .btn { min-height: 44px; padding: 8px 16px; }
 .freebar.done { border-color: var(--ok); color: var(--ok); }
 .freebar.done i b { background: var(--ok); }
 .free { color: var(--ok); }

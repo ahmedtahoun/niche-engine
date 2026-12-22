@@ -147,6 +147,7 @@ const D = {
   'ann.freeShip': { ar: '🚚 شحن مجاني للطلبات من {x} · والدفع عند الاستلام', en: '🚚 Free shipping on orders from {x} · cash on delivery' },
   'free.left': { ar: 'ضيف {x} كمان والشحن يبقى مجاني 🚚', en: 'Add {x} more for free shipping 🚚' },
   'free.leftHint': { ar: 'ضيف {x} كمان ({hint}) والشحن يبقى مجاني 🚚', en: 'Add {x} more ({hint}) for free shipping 🚚' },
+  'free.with': { ar: 'معاها الشحن يبقى مجاني', en: 'Makes your delivery free' },
   'free.got': { ar: 'الشحن عليك مجاني 🎉', en: 'Your shipping is free 🎉' },
   'sum.free': { ar: 'مجاني', en: 'Free' },
   'eta.feesFree': { ar: 'الشحن {fee} · ومجاني للطلبات من {x}', en: 'Shipping {fee} · free on orders from {x}' },

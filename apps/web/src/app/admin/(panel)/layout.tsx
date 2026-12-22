@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { devOpen, isAdmin } from '@/lib/admin-auth';
 import { catalog } from '@/lib/catalog';
+import { dueFollowUps } from '@/lib/followups';
+import { allNiches } from '@/lib/niches';
 import { seedDemoOrders } from '@/lib/seed';
 import { store } from '@/lib/store';
 import { logout } from '../actions';
@@ -19,7 +21,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const attention = await store().listOrders({ needsAttention: true, limit: 1000 });
   // Carts waiting for a reminder (none until migration 0006 is run).
   const due = await store().listDrafts({ statuses: ['alerted'], updatedAfter: new Date(Date.now() - 2 * 864e5).toISOString(), limit: 100 }).catch(() => []);
+  const follow = await Promise.all(Object.values(allNiches()).map((c) => dueFollowUps(c).catch(() => [])));
   const counts = {
+    follow: follow.flat().length,
     carts: due.length,
     orders: new Set([...open, ...attention].map((o) => o.id)).size,
     review: cat.products.filter((p) => p.status === 'review').length,

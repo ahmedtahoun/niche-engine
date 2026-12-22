@@ -136,6 +136,8 @@ export interface NicheConfig {
   /** Orders whose goods (after bundle discounts) reach this ship free; the platform pays the courier. */
   freeShippingOverEgp?: number;
   /** Cart hint while under the free-shipping line: when the gap is at most unitEgp, say e.g. "about 1 more bag". */
+  /** Reorder reminders (admin → Follow-ups): how much of the product one customer uses a day. */
+  reorder?: { gramsPerDay: number };
   freeShippingHint?: { unitEgp: number; ar: string; en: string };
   risk: {
     depositAboveEgp: number;

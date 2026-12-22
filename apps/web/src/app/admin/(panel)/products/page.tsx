@@ -1,3 +1,4 @@
+import { countedStock } from '@/lib/types';
 import Link from 'next/link';
 import { catalog } from '@/lib/catalog';
 import { getNiche } from '@/lib/niches';
@@ -40,8 +41,8 @@ export default async function Products({ searchParams }: { searchParams: Promise
   const hasCosts = live.some((p) => p.cost && Object.keys(p.cost).length);
   const tot = live.reduce((t, p) => ({ units: t.units + stats[p.id].recent.units, revenue: t.revenue + stats[p.id].recent.revenue, profit: t.profit + stats[p.id].recent.profit, costed: t.costed + stats[p.id].recent.costedRevenue, noCost: t.noCost + stats[p.id].recent.noCost, orders: t.orders }), { units: 0, revenue: 0, profit: 0, costed: 0, noCost: 0, orders: (await store().listOrders({ ...(niche ? { niche } : {}), since: new Date(Date.now() - 30 * 864e5).toISOString(), statuses: ['confirmed', 'accepted', 'picked', 'delivered'] })).filter((o) => o.items.some((i) => liveIds.has(i.productId))).length });
   const skus = live.flatMap((p) => p.variants.map((v) => ({ p, v })));
-  const stockUnits = skus.reduce((n, { v }) => n + v.stock, 0);
-  const stockValue = skus.reduce((n, { p, v }) => n + v.stock * (p.cost?.[v.label] ?? 0), 0);
+  const stockUnits = skus.reduce((n, { v }) => n + countedStock(v), 0);
+  const stockValue = skus.reduce((n, { p, v }) => n + countedStock(v) * (p.cost?.[v.label] ?? 0), 0);
   const outSkus = skus.filter(({ v }) => v.stock === 0).length;
   const lowSkus = skus.filter(({ p, v }) => { const c = coverDays(v.stock, stats[p.id].byVariant[v.label]?.recent.units ?? 0); return v.stock <= LOW || (c !== null && c < COVER_WARN); }).length;
   const review = list.filter((p) => p.status === 'review');
@@ -103,7 +104,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
           <thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th className="r">Price</th><th className="r">Margin</th><th className="r">Sold · 30d</th><th className="r">Profit · 30d</th><th></th></tr></thead>
           <tbody>{rows.map(({ p, st }) => {
             const status = p.status ?? 'live';
-            const stock = p.variants.reduce((n, v) => n + v.stock, 0);
+            const stock = p.variants.reduce((n, v) => n + countedStock(v), 0);
             const out = p.variants.filter((v) => v.stock === 0).length;
             const low = p.variants.some((v) => v.stock > 0 && (v.stock <= LOW || ((c) => c !== null && c < COVER_WARN)(coverDays(v.stock, st.byVariant[v.label]?.recent.units ?? 0))));
             const prices = p.variants.map((v) => v.price ?? p.price);
@@ -117,7 +118,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
                   <span><b className="ar">{p.nameAr}</b><small>{p.en?.name ?? ''}</small></span>
                 </Link></td>
                 <td><Pill kind={status === 'live' ? 'ok' : 'mute'}>{status === 'live' ? 'Active' : 'Hidden'}</Pill></td>
-                <td><span className={out ? 'bad-t' : low ? 'warn-t' : ''}>{stock} in stock</span><small className="sub2">{p.variants.length} sizes{out ? ` · ${out} sold out` : low ? ' · low' : ''}</small></td>
+                <td><span className={out ? 'bad-t' : low ? 'warn-t' : ''}>{stock} in stock</span><small className="sub2">{p.variants.length} sizes{out ? ` · ${out} sold out` : low ? ' · low' : ''}{((n) => (n ? ` · ${n} always available` : ''))(p.variants.filter((v) => v.counted !== undefined).length)}</small></td>
                 <td className="r">{Math.min(...prices) === Math.max(...prices) ? EGP(prices[0]) : `${EGP(Math.min(...prices))} – ${Math.max(...prices).toLocaleString('en-US')}`}</td>
                 <td className="r">{m === null ? <span className="sub">no buy price</span> : <span className={`mg ${m < 0.12 ? 'bad' : m < 0.18 ? 'warn' : 'ok'}`}>{Math.round(m * 100)}%</span>}</td>
                 <td className="r">{st.recent.units || <span className="sub">0</span>}</td>

@@ -1,3 +1,4 @@
+import { countedStock } from '@/lib/types';
 import Link from 'next/link';
 import { blockedList } from '@/lib/blocklist';
 import { catalog } from '@/lib/catalog';
@@ -41,7 +42,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const live = products.filter((p) => (p.status ?? 'live') === 'live');
   const skus = live.flatMap((p) => p.variants.map((v) => ({ p, v, cover: coverDays(v.stock, stats[p.id]?.byVariant[v.label]?.recent.units ?? 0) })));
   const restock = skus.filter((x) => x.v.stock <= 5 || (x.cover !== null && x.cover < 10)).sort((a, z) => a.v.stock - z.v.stock);
-  const stockValue = skus.reduce((s, x) => s + x.v.stock * (x.p.cost?.[x.v.label] ?? 0), 0);
+  const stockValue = skus.reduce((s, x) => s + countedStock(x.v) * (x.p.cost?.[x.v.label] ?? 0), 0);
 
   // Action center.
   type Item = [tone: string, title: string, detail: string, href: string];
@@ -141,7 +142,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <section className="panel">
           <h2>Inventory <Link className="mini" href="/admin/products?sort=stock">Restock</Link></h2>
           <div className="mini-kpis two">
-            <div><small>Bags in stock</small><b>{skus.reduce((s, x) => s + x.v.stock, 0)}</b></div>
+            <div><small>Bags in stock</small><b>{skus.reduce((s, x) => s + countedStock(x.v), 0)}</b></div>
             <div><small>Worth at cost</small><b>{EGP(stockValue)}</b></div>
           </div>
           {restock.length ? <ul className="mini-list">{restock.slice(0, 4).map((x) => (

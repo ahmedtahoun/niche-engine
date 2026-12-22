@@ -244,6 +244,20 @@ export class Catalog {
   }
 }
 
+// ---------- sizes that are always available ----------
+const ALWAYS = 1000;
+
+/** Marks the sizes a niche always sells (alwaysInStock) as in stock; the counted number stays in `counted`. */
+export function withAlwaysInStock(p: Product, cfg = getNiche(p.niche)): Product {
+  const always = cfg?.alwaysInStock ?? [];
+  const is = (v: Product['variants'][number]) => always.includes(v.label) || Object.values(v.opts ?? {}).some((x) => always.includes(x));
+  return p.variants.some(is) ? { ...p, variants: p.variants.map((v) => (is(v) ? { ...v, counted: v.stock, stock: ALWAYS } : v)) } : p;
+}
+
+/** What is saved: the counted number, so taking a size off alwaysInStock brings its real stock back. */
+export const withCountedStock = (p: Product): Product =>
+  p.variants.some((v) => v.counted !== undefined) ? { ...p, variants: p.variants.map(({ counted, ...v }) => (counted === undefined ? v : { ...v, stock: counted })) } : p;
+
 // ---------- cache ----------
 const TTL_MS = 60_000;
 const g = globalThis as unknown as { __catalog?: { at: number; store: unknown; value: Promise<Catalog> } };
@@ -253,7 +267,7 @@ export function catalog(): Promise<Catalog> {
   const s = store();
   const c = g.__catalog;
   if (c && c.store === s && s.kind === 'supabase' && Date.now() - c.at < TTL_MS) return c.value;
-  const value = Promise.all([s.listSellers(), s.listProducts()]).then(([sellers, products]) => new Catalog(sellers, products));
+  const value = Promise.all([s.listSellers(), s.listProducts()]).then(([sellers, products]) => new Catalog(sellers, products.map((p) => withAlwaysInStock(p))));
   g.__catalog = { at: Date.now(), store: s, value };
   value.catch(() => { if (g.__catalog?.value === value) g.__catalog = undefined; });
   return value;
@@ -263,7 +277,7 @@ export const invalidateCatalog = () => { g.__catalog = undefined; };
 
 export async function saveSeller(s: Seller) { await store().saveSeller(s); invalidateCatalog(); }
 export async function saveProduct(p: Product) {
-  await store().saveProduct(p);
+  await store().saveProduct(withCountedStock(p));
   invalidateCatalog();
   // Tell search engines the page changed (IndexNow; production only, never blocks or fails the save).
   void import('./seo.ts').then(async ({ submitIndexNow }) => {

@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { AddToCart } from '@/components/AddToCart';
 import { EtaPicker } from '@/components/Eta';
 import { Art, PickSeal } from '@/components/Art';
+import { BrewGuides } from '@/components/BrewGuides';
 import { TasteProfile } from '@/components/Taste';
 import { TasteGame } from '@/components/TasteGame';
 import { noteInfo } from '@/lib/notes';
@@ -146,6 +147,7 @@ export default async function ProductPage({ params, searchParams }: P) {
       {lead && <p className="lead" style={{ margin: 0 }}>{lead}</p>}
       <TasteProfile p={p} cfg={cfg} s={s} noteLinks={noteLinks} />
       {(p.profile?.notes?.length ?? 0) >= 2 && <TasteGame slug={p.slug} notes={p.profile!.notes!} name={name} />}
+      <BrewGuides p={p} cfg={cfg} s={s} />
       {journey && <div className="only-narrow">{journey}</div>}
       <section id="sec-specs">
         <h2 className="h4">{s.t('sec.specs')}</h2>

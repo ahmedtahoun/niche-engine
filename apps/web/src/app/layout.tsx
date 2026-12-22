@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
       <head>
         {/* Product photos come from Supabase Storage: open that connection early. */}
-        {process.env.SUPABASE_URL && <link rel="preconnect" href={new URL(process.env.SUPABASE_URL).origin} crossOrigin="" />}
+        {process.env.SUPABASE_URL ? <link rel="preconnect" href={new URL(process.env.SUPABASE_URL).origin} crossOrigin="" /> : null}
       </head>
       <body>{children}</body>
     </html>

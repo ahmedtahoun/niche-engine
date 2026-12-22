@@ -66,15 +66,18 @@ export function similarTo(p: Product, all: Product[], n = 4): Product[] {
   return all.filter((x) => x.id !== p.id && !isSoldOut(x)).map((x, i) => ({ x, i, s: score(x) })).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, n).map((e) => e.x);
 }
 
-/** Lowest and highest option price (cards say "من" when they differ). */
+/** The options a price can be quoted from: those in stock, or all of them once everything is sold out. */
+const buyable = (p: Product) => { const v = p.variants.filter((x) => x.stock > 0); return v.length ? v : p.variants; };
+
+/** Lowest and highest price you can buy at now (cards say "من" when they differ). */
 export function priceRange(p: Product): { min: number; max: number } {
-  const all = p.variants.length ? p.variants.map((v) => v.price ?? p.price) : [p.price];
+  const all = p.variants.length ? buyable(p).map((v) => v.price ?? p.price) : [p.price];
   return { min: Math.min(...all), max: Math.max(...all) };
 }
 
 /** Sale display: the cheapest option's "before" price (for "from 225 ~~300~~") and the biggest discount in %. */
 export function saleOf(p: Product): { compareMin?: number; off: number } {
-  const priced = p.variants.map((v) => ({ price: v.price ?? p.price, before: v.compareAt }));
+  const priced = buyable(p).map((v) => ({ price: v.price ?? p.price, before: v.compareAt }));
   const min = Math.min(...priced.map((x) => x.price));
   const cheapest = priced.find((x) => x.price === min && x.before && x.before > x.price);
   const off = Math.max(0, ...priced.filter((x) => x.before && x.before > x.price).map((x) => Math.round((1 - x.price / x.before!) * 100)));
@@ -158,14 +161,14 @@ export class Catalog {
     const [lo, hi] = BANDS[opts.price ?? 'all'];
     const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
       best: (a, b) => b.views - a.views,
-      low: (a, b) => a.price - b.price,
-      high: (a, b) => b.price - a.price,
+      low: (a, b) => priceRange(a).min - priceRange(b).min,
+      high: (a, b) => priceRange(b).min - priceRange(a).min,
       rating: (a, b) => this.sellerOf(b).rating - this.sellerOf(a).rating,
     };
     return this.productsOf(cfg.id)
       .filter((p) => !opts.cat || p.category === opts.cat)
       .filter((p) => !opts.family || p.profile?.family === opts.family)
-      .filter((p) => p.price >= lo && p.price <= hi)
+      .filter((p) => { const { min } = priceRange(p); return min >= lo && min <= hi; })
       .filter((p) => !terms.length || matches([p.nameAr, p.leadAr, label(p.category), this.sellerOf(p).name, ...Object.values(p.attributes), ...(p.profile?.notes ?? []), ...(p.profile?.notesEn ?? []), p.en?.name ?? '', p.en?.lead ?? '', this.sellerOf(p).nameEn ?? ''].join(' '), terms))
       // Sold-out products go last, whatever the sort.
       .sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b)) || sorters[opts.sort ?? 'best'](a, b));

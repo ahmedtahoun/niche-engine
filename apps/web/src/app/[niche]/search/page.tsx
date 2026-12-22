@@ -24,7 +24,10 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
   const sort = (SORTS.find((k) => k === sp.sort) ?? 'best') as SortKey;
   const price = (BANDS.find((b) => b === sp.price) ?? 'all') as PriceBand;
   const catl = await catalog();
-  const results = q || cat || family ? catl.search(cfg, { q, cat, sort, price, family: family?.id }) : [];
+  const asked = Boolean(q || cat || family);
+  // Coffee is a short list: show all of it, with the taste buttons, before anything is typed.
+  const browse = !asked && Boolean(cfg.tasteFamilies);
+  const results = asked || browse ? catl.search(cfg, { q, cat, sort, price, family: family?.id }) : [];
   const link = (patch: Partial<SP>) => {
     const u = new URLSearchParams();
     const next = { q, cat, family: family?.id, sort: sort === 'best' ? undefined : sort, price: price === 'all' ? undefined : price, ...patch };
@@ -36,7 +39,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
     <main className="page">
       <form className="sbox" role="search" action={s.href(`/search`)}>
         {cat && <input type="hidden" name="cat" value={cat} />}
-        <input name="q" type="search" defaultValue={q} placeholder={t('searchPh')} aria-label={t('nav.search')} autoFocus={!q && !cat} />
+        <input name="q" type="search" defaultValue={q} placeholder={t('searchPh')} aria-label={t('nav.search')} autoFocus={!asked && !browse} />
         <button className="btn primary" type="submit">{t('nav.search')}</button>
       </form>
       <nav className="chips" aria-label={t('categories')}>
@@ -46,13 +49,22 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
       </nav>
 
       {family && <div className="chips"><Link className="chip" aria-current="true" href={link({ family: undefined })}>{(s.en && family.labelEn) || family.labelAr} ✕</Link></div>}
-      {!q && !cat && !family ? (
-        <section style={{ display: 'grid', gap: 10 }}>
+      {!asked ? (
+        <>
+        {!browse && <section style={{ display: 'grid', gap: 10 }}>
           <h2 className="h4">{t('popular')}</h2>
           <div className="chips" style={{ flexWrap: 'wrap' }}>
             {((s.en && cfg.popularSearches?.en) || cfg.popularSearches?.ar || []).map((x) => <Link key={x} className="chip" href={link({ q: x })}>{x}</Link>)}
           </div>
-        </section>
+        </section>}
+        {browse && results.length > 0 && (
+          <section style={{ display: 'grid', gap: 10 }}>
+            <h2 className="h4">{(s.en && cfg.homeSection?.en) || cfg.homeSection?.ar || t('resultsN', { n: results.length })}</h2>
+            <div className="chips">{cfg.tasteFamilies!.map((f) => <Link key={f.id} className="chip" href={link({ family: f.id })}>{f.emoji} {(s.en && f.labelEn) || f.labelAr}</Link>)}</div>
+            <div className="grid">{results.map((p) => <ProductCard key={p.id} p={p} seller={catl.sellerOf(p)} s={s} />)}</div>
+          </section>
+        )}
+        </>
       ) : (
         <>
           <div style={{ display: 'grid', gap: 6 }}>

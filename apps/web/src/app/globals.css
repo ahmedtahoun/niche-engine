@@ -36,9 +36,10 @@ img, svg { max-width: 100%; }
 .iconbtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); display: grid; place-items: center; }
 .iconbtn svg { width: 19px; height: 19px; }
 .iconbtn.lang { font-family: var(--f-body); font-weight: 700; font-size: 14px; color: var(--primary); cursor: pointer; }
-.tabbar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabbar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 9px 0 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
 .tabbar a[aria-current="page"] { color: var(--primary); }
+.tabbar a.wa svg, .iconbtn.wa { color: #128C4A; }
 .tabbar svg { width: 21px; height: 21px; }
 
 /* type */
@@ -85,6 +86,8 @@ h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
 .photo { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; border-radius: 16px; }
 .gallery img { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; scroll-snap-align: center; border-radius: 16px; background: var(--base); }
+.ptags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; }
+.pfam { font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .pname { font-weight: 600; font-size: 13px; line-height: 1.35; }
 .pby, .pmeta { font-size: 11.5px; color: var(--muted); }
 .pprice { font-weight: 700; color: var(--primary); }
@@ -290,7 +293,6 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .family b { display: flex; align-items: center; gap: 8px; }
 .family .fe { font-size: 24px; line-height: 1; }
 .pimg { position: relative; }
-.pimg .badge { position: absolute; top: 8px; inset-inline-start: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 .notes span i { font-style: normal; margin-inline-end: 3px; }
 .card { transition: transform .15s ease, box-shadow .15s ease; }
 .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(36,22,15,.08); }
@@ -381,11 +383,7 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .journey li b { font-size: 14px; }
 
 /* WhatsApp: floating button (above the tab bar) and the order-page confirm card */
-.wa-fab { position: fixed; z-index: 6; bottom: 78px; inset-inline-start: 14px; width: 52px; height: 52px; border-radius: 50%; background: #25D366; color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
-.wa-fab svg { width: 28px; height: 28px; }
-@media (min-width: 900px) { .wa-fab { bottom: 24px; inset-inline-start: 24px; } }
 /* Product pages: no floating button (it covered the price while scrolling); WhatsApp sits in the buy bar instead. */
-.page.product ~ .wa-fab { display: none; }
 .wa-mini { flex: none; width: 48px; padding: 0; display: grid; place-items: center; color: #128C4A; border-color: rgba(37, 211, 102, .55); }
 .wa-mini svg { width: 24px; height: 24px; }
 .wa-confirm { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #E7F8EE; border: 1.5px solid #25D366; color: #0B5A2B; }
@@ -454,8 +452,6 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .minicart.bump { animation: mc-bump .45s ease; }
 @keyframes mc-bump { 30% { transform: translateY(-4px); } }
 @media (min-width: 900px) { .minicart { max-width: 600px; margin: 16px auto 0; border: 1px solid var(--line); border-radius: 14px; bottom: 66px; } .qa-toast { bottom: 150px; } }
-.shell:has(.minicart) .wa-fab { bottom: 150px; }
-@media (min-width: 900px) { .shell:has(.minicart) .wa-fab { bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .qa-layer, .qa-sheet, .qa-toast, .minicart.bump { animation: none; } }
 
 .choice-one { display: grid; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }

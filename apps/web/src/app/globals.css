@@ -246,7 +246,7 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .article h2 { font-family: var(--f-display), serif; font-size: 19px; margin: 6px 0 0; }
 .article p, .article ul, .article ol { margin: 0; }
 .article .short { background: var(--primary-soft); border-radius: 14px; padding: 12px 14px; }
-.article .short b { display: block; color: var(--primary); margin-bottom: 2px; }
+.article .short b { display: block; color: var(--primary-text); margin-bottom: 2px; }
 .steps4 { display: grid; gap: 10px; counter-reset: s; }
 .steps4 div { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
 .steps4 div::before { counter-increment: s; content: counter(s); width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-weight: 700; }
@@ -254,7 +254,7 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .steps ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .steps li { position: relative; display: grid; gap: 3px; padding: 14px 12px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .steps .em { font-size: 28px; line-height: 1; margin-bottom: 4px; }
-.steps .n { position: absolute; top: 10px; inset-inline-end: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.steps .n { position: absolute; top: 10px; inset-inline-end: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-text); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .steps b { font-size: 14.5px; }
 .steps .muted { font-size: 12.5px; line-height: 1.45; }
 @media (min-width: 700px) { .steps ol { grid-template-columns: repeat(4, 1fr); } }
@@ -379,7 +379,6 @@ html.lang-switching main { opacity: .55; transition: opacity .15s; pointer-event
 .ribbon.r-out { background: #3B3530; }
 .card.out .pimg img, .card.out .pimg svg { filter: grayscale(.85); opacity: .7; }
 .card.out .pprice { color: var(--muted); }
-.card .pmeta s { opacity: .55; }
 .out-box { display: grid; gap: 8px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 14px; }
 .out-box .btn { justify-self: start; }
 

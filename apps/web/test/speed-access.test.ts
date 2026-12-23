@@ -36,3 +36,12 @@ test('the language button says what it shows', () => {
   assert.ok(speak('ar', 'm', '').t('lang.switchLabel').startsWith('EN'));
   assert.ok(speak('en', 'm', '').t('lang.switchLabel').startsWith('ع'));
 });
+
+test('sold-out sizes and small text on a tint keep a readable colour', () => {
+  const css = read('src/app/globals.css');
+  assert.doesNotMatch(css, /\.pmeta s \{[^}]*opacity/);
+  for (const sel of ['.article .short b', '.steps .n', '.notes span']) {
+    const rule = css.split('\n').find((l) => l.startsWith(`${sel} {`));
+    assert.ok(rule?.includes('color: var(--primary-text)'), sel);
+  }
+});

@@ -70,9 +70,9 @@ test('public URLs for IndexNow: home, products, box, guides, in Arabic and Engli
   assert.ok(!urls.some((u) => /\/(cart|checkout|admin|order)/.test(u)));
 });
 
-test('guides: 15 complete answer pages, both languages, unique slugs, FAQ on each', () => {
+test('guides: 17 complete answer pages, both languages, unique slugs, FAQ on each', () => {
   const g = guidesFor('coffee');
-  assert.equal(g.length, 15);
+  assert.equal(g.length, 17);
   assert.equal(new Set(g.map((x) => x.slug)).size, g.length);
   for (const x of g) {
     for (const t of [x.title, x.description, x.short, ...x.sections.flatMap((s) => [s.h, s.p]), ...x.faq.flatMap((f) => [f.q, f.a])]) {

@@ -30,6 +30,7 @@ export default async function GuidePage({ params }: P) {
   const cat = await catalog();
   const about = (g.products ?? []).map((x) => cat.productBySlug(cfg.id, x)).filter((x) => x !== null);
   const related = about.length ? about : g.related ? cat.search(cfg, { sort: 'best', cat: g.related.category, family: g.related.family }).slice(0, 4) : [];
+  const box = g.box ? cat.bundleView(cfg, g.box) : null;
   const url = siteUrl(cfg, `/guide/${g.slug}`, s.lang);
   // Live prices (prices page): every coffee, each size, and the lowest price per 100 g of the sizes on sale.
   const priced = !g.priceTable ? [] : about.length ? about : cat.search(cfg, { sort: 'best' });
@@ -52,6 +53,7 @@ export default async function GuidePage({ params }: P) {
         <Link className="small muted" href={s.href(`/guide`)}>{s.t('guides')}</Link>
         <h1 className="title" style={{ margin: 0 }}>{L(g.title)}</h1>
         <div className="short"><b>{s.t('inShort')}</b>{L(g.short)}</div>
+        {box && <Link className="btn primary" href={s.href(`/b/${box.bundle.id}`)}>{s.t('box.see')} · {s.egp(box.price)}</Link>}
         {g.sections.map((x) => (
           <section key={x.h.en}>
             <h2>{L(x.h)}</h2>

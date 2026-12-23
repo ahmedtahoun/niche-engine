@@ -37,6 +37,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
 
   return (
     <main className="page">
+      <h1 className="sr-only">{t('nav.search')}</h1>
       <form className="sbox" role="search" action={s.href(`/search`)}>
         {cat && <input type="hidden" name="cat" value={cat} />}
         <input name="q" type="search" defaultValue={q} placeholder={t('searchPh')} aria-label={t('nav.search')} autoFocus={!asked && !browse} />

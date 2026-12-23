@@ -42,9 +42,10 @@ export default async function NicheLayout({ children, params }: P & { children: 
   const pixel = pixelIdFor(cfg.id, cfg.brand.metaPixelId);
   return (
     <LangProvider lang={s.lang} voice={voiceOf(cfg)} base={s.base}>
-      <div className="shell" style={style}>
-        {store().kind === 'memory' && <div className="demo" role="note">{both((x) => x.t('demo'))}</div>}
-        {cfg.freeShippingOverEgp ? <div className="ann" role="note">{both((x) => x.t('ann.freeShip', { x: x.egp(cfg.freeShippingOverEgp!) }))}</div> : null}
+      <div className={cfg.bags ? 'shell bags' : 'shell'} style={style}>
+        <a className="skip" href="#content">{both((x) => x.t('skip'))}</a>
+        {store().kind === 'memory' && <div className="demo" role="region" aria-label="Demo">{both((x) => x.t('demo'))}</div>}
+        {cfg.freeShippingOverEgp ? <div className="ann" role="region" aria-label={s.t('ann.label')}>{both((x) => x.t('ann.freeShip', { x: x.egp(cfg.freeShippingOverEgp!) }))}</div> : null}
         <header className="head">
           <Link href={s.href()} className="logo" style={cfg.brand.logo ? { display: 'flex', alignItems: 'center', gap: 10 } : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -59,6 +60,7 @@ export default async function NicheLayout({ children, params }: P & { children: 
             <HeaderNav niche={cfg.id} />
           </div>
         </header>
+        <span id="content" tabIndex={-1} />
         {children}
         <TabBar niche={cfg.id} whatsapp={whatsapp} />
         <CampaignTracker />

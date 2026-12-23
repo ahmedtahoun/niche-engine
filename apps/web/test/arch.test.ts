@@ -28,3 +28,10 @@ test('hero text (white on the primary colour) is readable', () => {
 test('only the coffee store has the arch design', () => {
   assert.equal(getNiche('umrah')!.bags, undefined);
 });
+
+test('the About story is complete in both languages and links https sources', () => {
+  const st = cfg.story!;
+  for (const b of [st.title, st.lead, st.description, st.note!, ...st.parts.flatMap((p) => [p.title, ...p.text])]) assert.ok(b.ar.trim() && b.en?.trim(), b.ar);
+  assert.ok(st.sources!.length && st.sources!.every((x) => x.url.startsWith('https://')));
+  assert.equal(getNiche('umrah')!.story, undefined);
+});

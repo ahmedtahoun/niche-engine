@@ -477,6 +477,116 @@
       "emoji": "🫘"
     }
   ],
+  "story": {
+    "title": {
+      "ar": "القاهرة والقهوة: حكاية من 500 سنة",
+      "en": "Cairo and coffee: a 500-year-old story"
+    },
+    "lead": {
+      "ar": "قبل ما القهوة تبقى موعد وكوباية في الإيد، كانت سر صغير بين طلبة سهرانين.",
+      "en": "Before coffee was a date or a paper cup, it was a small secret among students who stayed up late."
+    },
+    "description": {
+      "ar": "إزاي القهوة وصلت القاهرة مع طلبة يمنيين في الأزهر، وإزاي محمصة القاهرة بتكمل الحكاية بقهوة مختصة من محامص مصرية.",
+      "en": "How coffee reached Cairo with Yemeni students at Al-Azhar, and how Cairo Roast carries the story on with specialty coffee from Egyptian roasters."
+    },
+    "parts": [
+      {
+        "title": {
+          "ar": "سهرة في الأزهر",
+          "en": "A late night at Al-Azhar"
+        },
+        "text": [
+          {
+            "ar": "تخيّل القاهرة في القرن الستاشر. الليل طويل، وفي الأزهر طلبة لسه صاحيين.",
+            "en": "Picture Cairo in the sixteenth century. The night is long, and at Al-Azhar some students are still awake."
+          },
+          {
+            "ar": "بينهم طلبة جايين من اليمن. قبل المذاكرة والذكر، بيشربوا حاجة سودا سخنة محدش حواليهم يعرفها. زمايلهم المصريين لاحظوا إن النوم مش بيقرّب منهم، فسألوا، وبعدين داقوا.",
+            "en": "Among them are students from Yemen. Before studying and long prayers, they drink something hot and black that nobody around them knows. Their classmates notice that sleep never seems to catch them. So they ask. Then they taste."
+          },
+          {
+            "ar": "كده بتتحكي حكاية أول فنجان قهوة في القاهرة.",
+            "en": "That is how the story of Cairo’s first cup of coffee is told."
+          }
+        ]
+      },
+      {
+        "title": {
+          "ar": "المدينة وقعت في حبها",
+          "en": "The city falls for it"
+        },
+        "text": [
+          {
+            "ar": "من الأزهر، القهوة نزلت الشارع. دخلت المحلات، وبعدها البيوت.",
+            "en": "From Al-Azhar, coffee went out into the streets. It reached the shops, and then the homes."
+          },
+          {
+            "ar": "مش كل الناس كانت مبسوطة. سنة 1532 القهوة اتمنعت في القاهرة، والقهاوي ومخازن البن اتهاجمت. بس كان الوقت فات: القاهرة كانت خلاص حبّتها.",
+            "en": "Not everyone was happy. In 1532 coffee was banned in Cairo, and coffeehouses and stores of beans were attacked. It was too late. Cairo already loved it."
+          },
+          {
+            "ar": "ولندن؟ أول قهوة فيها فتحت حوالي سنة 1652، بعدها بأكتر من 100 سنة.",
+            "en": "And London? Its first coffeehouse opened around 1652, more than a hundred years later."
+          }
+        ]
+      },
+      {
+        "title": {
+          "ar": "وإحنا فين من الحكاية؟",
+          "en": "Where we come in"
+        },
+        "text": [
+          {
+            "ar": "البن لسه بيسافر عشان يوصل القاهرة. زمان جه من اليمن، والنهارده بيجيلنا من إثيوبيا والبرازيل وكولومبيا والسلفادور.",
+            "en": "Coffee still travels to reach Cairo. Back then it came from Yemen. Ours comes from Ethiopia, Brazil, Colombia and El Salvador."
+          },
+          {
+            "ar": "بيتحمّص هنا في مصر، عند محامص مختصة شريكة. إحنا بنختار كل قهوة بنفسنا، وبنبعتهالك حبوب كاملة في كيس مقفول، عشان الريحة تستناك إنت.",
+            "en": "It is roasted here in Egypt by partner specialty roasteries. We pick every coffee ourselves and send it as whole beans in a sealed bag, so the aroma waits for you."
+          }
+        ]
+      },
+      {
+        "title": {
+          "ar": "الفصل الجاي عندك",
+          "en": "The next chapter is yours"
+        },
+        "text": [
+          {
+            "ar": "القوس اللي على الكيس شبه أبواب القاهرة القديمة. افتحه، وشمّ الأول. اطحن على قد الكوباية، واعملها بالطريقة اللي بتحبها: كنكة أو V60 أو اسبريسو.",
+            "en": "The arch on our bag looks like the old doorways of Cairo. Open it, and smell it first. Grind just enough for one cup, then make it your way: kanaka, V60 or espresso."
+          },
+          {
+            "ar": "ولو سهران، إنت مش أول واحد. القاهرة بتعمل كده من 500 سنة.",
+            "en": "And if you are up late, you are not the first. Cairo has been doing this for 500 years."
+          }
+        ]
+      }
+    ],
+    "note": {
+      "ar": "المؤرخين متفقين على الخطوط العريضة للحكاية، ومختلفين على التواريخ بالظبط.",
+      "en": "Historians agree on the outline of this story, but not on every exact date."
+    },
+    "sources": [
+      {
+        "name": "Egyptian Streets",
+        "url": "https://egyptianstreets.com/2019/08/22/egypts-coffee-culture-from-roasted-beans-to-social-revolution/"
+      },
+      {
+        "name": "Muslim Heritage",
+        "url": "https://muslimheritage.com/coffee-route-yemen-london/"
+      },
+      {
+        "name": "Wikipedia: History of coffee",
+        "url": "https://en.wikipedia.org/wiki/History_of_coffee"
+      },
+      {
+        "name": "Wikipedia: Pasqua Rosée",
+        "url": "https://en.wikipedia.org/wiki/Pasqua_Ros%C3%A9e"
+      }
+    ]
+  },
   "homeFaq": [
     {
       "q": {

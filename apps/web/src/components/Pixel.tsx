@@ -24,19 +24,37 @@ export function track(event: 'ViewContent' | 'AddToCart' | 'InitiateCheckout' | 
   else if (!pixelOn && early.length < 20) early.push(c);
 }
 
+/** Tests on a developer's computer must never count as visits. */
+const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+
+/**
+ * Runs once, when the page has loaded and the browser is idle, or at the first tap or key press.
+ * Meta's script is the largest download on the page; events wait in its queue until it arrives, in order.
+ */
+function whenQuiet(run: () => void) {
+  const first = ['pointerdown', 'keydown'] as const;
+  let done = false;
+  const go = () => { if (done) return; done = true; first.forEach((e) => window.removeEventListener(e, go, true)); run(); };
+  first.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true }));
+  const idle = () => { if ('requestIdleCallback' in window) window.requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500); };
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+}
+
 /** The pixel's standard loader (same as Meta's snippet), plus a PageView on every page change. */
 export function MetaPixel({ id }: { id: string }) {
   const path = usePathname();
   useEffect(() => {
-    if (!window.fbq) {
+    if (!window.fbq && !isLocal()) {
       const q: Fbq = function (...args: unknown[]) { if (q.callMethod) q.callMethod(...args); else q.queue!.push(args); } as Fbq;
       q.push = q; q.loaded = true; q.version = '2.0'; q.queue = [];
       window.fbq = q; window._fbq = q;
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.appendChild(s);
       window.fbq('init', id);
+      whenQuiet(() => {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(s);
+      });
     }
   }, [id]);
   useEffect(() => {

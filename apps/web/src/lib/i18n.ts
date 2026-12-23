@@ -22,7 +22,9 @@ const D = {
   'nav.whatsapp': { ar: 'واتساب', en: 'WhatsApp' },
   'nav.label': { ar: 'التنقل', en: 'Navigation' },
   'lang.switch': { ar: 'English', en: 'العربية' },
-  'lang.switchLabel': { ar: 'Switch to English', en: 'التحويل للعربية' },
+  'lang.switchLabel': { ar: 'EN: Switch to English', en: 'ع: التحويل للعربية' },
+  'skip': { ar: 'روح للمحتوى على طول', en: 'Skip to content' },
+  'ann.label': { ar: 'تنبيه من المتجر', en: 'Store notice' },
   demo: { ar: 'نسخة تجريبية: المنتجات والأسعار للعرض بس', en: 'Demo version: products and prices are for display only' },
   wallet: { ar: 'رصيد المحفظة', en: 'Wallet balance' },
   // home

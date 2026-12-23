@@ -26,8 +26,8 @@ export function AuthForms() {
   return (
     <form onSubmit={submit} style={{ display: 'grid', gap: 12 }} noValidate>
       <div className="chips" role="tablist">
-        <button type="button" role="tab" className="chip" aria-pressed={mode === 'in'} onClick={() => { setMode('in'); setRes(null); }}>{t('haveAccount')}</button>
-        <button type="button" role="tab" className="chip" aria-pressed={mode === 'up'} onClick={() => { setMode('up'); setRes(null); }}>{t('newAccount')}</button>
+        <button type="button" role="tab" className="chip" aria-selected={mode === 'in'} onClick={() => { setMode('in'); setRes(null); }}>{t('haveAccount')}</button>
+        <button type="button" role="tab" className="chip" aria-selected={mode === 'up'} onClick={() => { setMode('up'); setRes(null); }}>{t('newAccount')}</button>
       </div>
       <label className="field">{t('phone')}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" dir="ltr" style={{ textAlign: 'start' }} placeholder="01xxxxxxxxx" {...inv('phone')} /></label>
       {mode === 'up' && <label className="field">{t('name')}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" {...inv('name')} /></label>}

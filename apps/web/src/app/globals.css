@@ -1,3 +1,10 @@
+/* Fonts (public/fonts, from @fontsource). Three weights only: bold text uses 600. layout.tsx preloads the heading font. */
+@font-face { font-family: 'El Messiri'; font-weight: 700; font-display: swap; src: url(/fonts/el-messiri-arabic-700.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'El Messiri'; font-weight: 700; font-display: swap; src: url(/fonts/el-messiri-latin-700.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-200B,U+200F-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-display: swap; src: url(/fonts/plex-arabic-400.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-display: swap; src: url(/fonts/plex-latin-400.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-200B,U+200F-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 600; font-display: swap; src: url(/fonts/plex-arabic-600.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 600; font-display: swap; src: url(/fonts/plex-latin-600.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-200B,U+200F-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 :root { --f-display: 'El Messiri'; --f-body: 'IBM Plex Sans Arabic'; }
 /* Storefront styles. Each niche sets --primary / --base / --accent from its settings file. */
 :root {
@@ -11,6 +18,7 @@
   --line: #DCDDD5;
   --on-primary: #FFFFFF;
   --primary-soft: color-mix(in srgb, var(--primary) 12%, white);
+  --primary-text: var(--primary);
   --ok: #2C7A4D; --ok-soft: #E1F0E6;
   --warn: #8A5A0C; --warn-soft: #FAEED6;
   --bad: #B0372D; --bad-soft: #F7E0DC;
@@ -23,6 +31,9 @@ body { background: var(--surface-2); color: var(--ink); font-family: var(--f-bod
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.skip { position: absolute; inset-inline-start: 8px; top: -80px; z-index: 50; padding: 12px 16px; border-radius: 0 0 12px 12px; background: var(--ink); color: #fff; font-weight: 600; }
+.skip:focus { top: 0; }
+#content { outline: none; scroll-margin-top: 80px; }
 img, svg { max-width: 100%; }
 .num { font-variant-numeric: tabular-nums; }
 
@@ -35,7 +46,7 @@ img, svg { max-width: 100%; }
 .logo small { font-family: var(--f-body); font-size: 11px; color: var(--muted); font-weight: 500; margin-inline-start: 6px; }
 .iconbtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); display: grid; place-items: center; }
 .iconbtn svg { width: 19px; height: 19px; }
-.iconbtn.lang { font-family: var(--f-body); font-weight: 700; font-size: 14px; color: var(--primary); cursor: pointer; }
+.iconbtn.lang { font-family: var(--f-body); font-weight: 700; font-size: 14px; color: var(--primary-text); cursor: pointer; }
 .tabbar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 9px 0 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
 .tabbar a[aria-current="page"] { color: var(--primary); }
@@ -58,7 +69,7 @@ h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
 .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 8px 14px; min-height: 38px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
-.chip[aria-current="true"], .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.chip[aria-current="true"], .chip[aria-pressed="true"], .chip[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
 /* hero + how */
 .hero { background: var(--primary); color: var(--on-primary); border-radius: 18px; padding: 16px; display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; }
@@ -68,7 +79,7 @@ h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
 .hero .btn { background: var(--surface); color: var(--primary); min-height: 40px; padding: 8px 14px; font-size: 14px; }
 .price { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .price b { font-size: 19px; }
-.price s { opacity: .7; font-size: 13px; }
+.price s { font-size: 13px; }
 .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .how div { border-top: 3px solid var(--primary); padding-top: 6px; font-size: 12px; line-height: 1.4; }
 .how b { display: block; font-size: 13px; }
@@ -202,7 +213,7 @@ details p { margin: 6px 0 0; color: var(--muted); }
 
 /* Taste profile (coffee) */
 .notes { display: flex; flex-wrap: wrap; gap: 4px; }
-.notes span { font-size: 11.5px; line-height: 1.2; padding: 3px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.notes span { font-size: 11.5px; line-height: 1.2; padding: 3px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
 .per100 { font-size: 12.5px; color: var(--muted); }
 .notify-wa { justify-self: start; color: #128C4A; font-weight: 700; text-decoration: none; padding: 6px 0; }
 .notify-wa:hover { text-decoration: underline; }
@@ -460,6 +471,9 @@ html.lang-switching main { opacity: .55; transition: opacity .15s; pointer-event
 .arch-home h1, .arch-home h2, .arch-home h3, .arch-product h1, .arch-product h2, .arch-card h3 { font-family: var(--f-display), serif; }
 .arch-home h2, .arch-product h2 { font-size: 27px; line-height: 1.25; margin: 0; }
 .arch-home p { margin: 0; }
+/* Stores with cut-out bags: tints of their own colour, a darker shade for small coloured text (4.5:1), and a focus ring that shows on colour. */
+.shell.bags { --primary-soft: color-mix(in srgb, var(--primary) 12%, white); --primary-text: color-mix(in srgb, var(--primary) 82%, black); }
+.shell.bags :is(.ann, .hero-arch) :focus-visible { outline-color: #fff; }
 .shell:has(.arch-home, .arch-product) { --ink: #24160F; }
 .shell:has(.arch-home, .arch-product) .logo { color: var(--ink); }
 .arch-home, .arch-product { --primary-soft: color-mix(in srgb, var(--primary) 12%, white); color: var(--ink); }
@@ -472,6 +486,8 @@ html.lang-switching main { opacity: .55; transition: opacity .15s; pointer-event
 .ha-text p { font-size: 16px; line-height: 1.65; }
 .ha-text .btn { background: var(--base); color: #24160F; width: 100%; }
 .ha-text ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; font-weight: 600; }
+/* Always two rows on phones, so the picture below does not move when the font arrives. */
+.ha-text ul li:last-child { flex-basis: 100%; }
 .arch-hero { width: min(290px, 76vw); margin: 0 auto; }
 .arch-hero > img { width: 50%; bottom: 7%; left: -9%; }
 .arch-hero > .b1 { left: 59%; }
@@ -573,6 +589,7 @@ html.lang-switching main { opacity: .55; transition: opacity .15s; pointer-event
   .ha-text p { font-size: 19px; max-width: 30em; }
   .ha-text .btn { width: auto; }
   .ha-text ul { gap: 6px 26px; }
+  .ha-text ul li:last-child { flex-basis: auto; }
   .arch-hero { width: 370px; }
   /* A taste takes as much of the row as it has coffees, so small groups share one row. */
   .tastes { display: flex; flex-wrap: wrap; gap: 56px 24px; }

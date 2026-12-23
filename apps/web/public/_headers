@@ -1,0 +1,12 @@
+# Browser caching for the files Cloudflare serves itself (next.config headers never reach them).
+# Names with a hash or a version never change; photos use ?v= when they are replaced.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/products/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+/brands/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+/sellers/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800

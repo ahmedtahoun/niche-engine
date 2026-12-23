@@ -63,7 +63,7 @@ export function CheckoutForm({ niche, governorates, initialPromo, openBeforePay,
   }, [draftKey]);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 
-  if (ready && !lines.length) return <div className="box" style={{ textAlign: 'center' }}><b>{t('cartEmpty')}</b><Link className="btn primary" href={s.href()}>{t('startShopping')}</Link></div>;
+  if (ready && !lines.length) return <div className="box" style={{ textAlign: 'center' }}><h1 className="h4" style={{ margin: 0 }}>{t('cartEmpty')}</h1><Link className="btn primary" href={s.href()}>{t('startShopping')}</Link></div>;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -39,13 +39,14 @@ const UPDATED_EN = 'Last updated: 19 November 2026';
 const AR: Record<PolicyKind, (v: V) => Policy> = {
   privacy: (v) => ({
     title: 'سياسة الخصوصية',
-    updated: UPDATED_AR,
+    updated: 'آخر تحديث: 22 ديسمبر 2026',
     lead: `بنجمع أقل بيانات ممكنة عشان نوصّلك طلبك ونخدمك، و**مش بنبيع بياناتك لأي حد**. الصفحة دي بتشرح إيه اللي بنجمعه في ${v.brand} وبنعمل بيه إيه.`,
     sections: [
       { h: '1. البيانات اللي بنجمعها', items: [
         '**عند الطلب:** اسمك ورقم موبايلك والمحافظة والمنطقة والعنوان والعلامة المميزة، والمنتجات اللي طلبتها وطريقة الدفع.',
         '**حسابك (لو عملته):** رقم موبايلك وكلمة سر محفوظة بشكل مشفّر، وطلباتك ورصيد محفظتك.',
         '**طلب ما اكتملش:** لو كتبت رقمك في صفحة إتمام الطلب ومكملتش، بنحفظ السلة ورقمك واسمك ومحافظتك، وممكن حد من فريقنا يبعتلك رسالة تذكير واحدة على واتساب.',
+        '**بعد التوصيل:** ممكن حد من فريقنا يبعتلك على واتساب يسألك عن رأيك، أو يفكّرك لما القهوة تقرب تخلص. قولنا "وقف" وهنوقف الرسايل دي.',
         '**زيارات الموقع:** بنعدّ الزيارات من غير كوكيز تتبّع، برمز بيتغير كل يوم ومينفعش يرجع لعنوان IP. وبنعرف مصدر الزيارة (إعلان، إنستجرام…) عشان نقيس إعلاناتنا.',
         '**لو راسلتنا** على واتساب أو ماسنجر أو إنستجرام: الرسائل نفسها. على ماسنجر وإنستجرام ممكن يرد مساعد آلي بالذكاء الاصطناعي (Claude من Anthropic)، وبنشيل أرقام الموبايل والإيميلات من الرسائل قبل ما تتبعتله.',
       ] },
@@ -131,13 +132,14 @@ const AR: Record<PolicyKind, (v: V) => Policy> = {
 const EN: Record<PolicyKind, (v: V) => Policy> = {
   privacy: (v) => ({
     title: 'Privacy policy',
-    updated: UPDATED_EN,
+    updated: 'Last updated: 22 December 2026',
     lead: `We collect as little as we can to deliver your order and help you, and **we never sell your data**. This page explains what ${v.brand} collects and what we do with it.`,
     sections: [
       { h: '1. What we collect', items: [
         '**When you order:** your name, phone number, governorate, area, address and landmark, what you ordered and how you pay.',
         '**Your account (if you make one):** your phone number and an encrypted password, your orders and your wallet balance.',
         '**An unfinished checkout:** if you type your number at checkout and don’t finish, we keep the cart, your number, name and governorate, and someone from our team may send you one reminder on WhatsApp.',
+        '**After delivery:** someone from our team may message you on WhatsApp to ask how the coffee was, or when it is about to run out. Tell us to stop and we will.',
         '**Site visits:** we count visits without tracking cookies, using a code that changes every day and can’t be turned back into an IP address. We note where a visit came from (an ad, Instagram…) to measure our ads.',
         '**If you message us** on WhatsApp, Messenger or Instagram: the messages themselves. On Messenger and Instagram an AI assistant (Claude by Anthropic) may reply; phone numbers and emails are removed from the messages before they are sent to it.',
       ] },

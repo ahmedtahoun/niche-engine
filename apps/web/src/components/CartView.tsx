@@ -2,9 +2,10 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { quoteCart } from '@/app/actions';
+import { suggest, type Suggestable } from '@/lib/suggest';
 import type { CartLine, Quote } from '@/lib/types';
 import { Art, BundleArt } from './Art';
-import { useCart } from './cart-store';
+import { addLine, useCart } from './cart-store';
 import { useSpeak } from './I18n';
 
 export function Summary({ q }: { q: Quote }) {
@@ -91,7 +92,7 @@ export function FreeShipBar({ goods, over, hint }: { goods: number; over: number
   );
 }
 
-export function CartView({ niche, depositAbove, deposit, cashback, freeOver, freeHint, initialPromo = '', restore }: { niche: string; depositAbove: number; deposit: number; cashback: number; freeOver?: number; freeHint?: FreeHint; initialPromo?: string; restore?: CartLine[] }) {
+export function CartView({ niche, depositAbove, deposit, cashback, freeOver, freeHint, initialPromo = '', restore, coffees = [] }: { niche: string; depositAbove: number; deposit: number; cashback: number; freeOver?: number; freeHint?: FreeHint; initialPromo?: string; restore?: CartLine[]; /** What may be suggested to reach free delivery. */ coffees?: Suggestable[] }) {
   const [promoInput, setPromoInput] = useState(initialPromo);
   const [promo, setPromo] = useState(initialPromo);
   const { lines, setLines, ready, q, removed } = useQuote(niche, promo);
@@ -115,6 +116,7 @@ export function CartView({ niche, depositAbove, deposit, cashback, freeOver, fre
   );
   // Priced lines carry the cart index as their key (unavailable lines are skipped in the quote).
   const change = (key: string, d: number) => setLines(lines.map((l, j) => (j === Number(key) ? { ...l, qty: Math.max(1, Math.min(5, l.qty + d)) } : l)));
+  const extra = q && freeOver ? suggest(coffees, lines, freeOver - (q.subtotal - q.bundleDiscount)) : null;
   const remove = (key: string) => setLines(lines.filter((_, j) => j !== Number(key)));
 
   return (
@@ -134,6 +136,13 @@ export function CartView({ niche, depositAbove, deposit, cashback, freeOver, fre
         ))}
       </div>
       {q && freeOver ? <FreeShipBar goods={q.subtotal - q.bundleDiscount} over={freeOver} hint={freeHint} /> : null}
+      {extra && (
+        <div className="line extra">
+          <div className="pimg"><Art kind="bag" color={extra.color ?? 'var(--primary)'} image={extra.image} alt="" /></div>
+          <div><b className="small">{extra.name}</b><div className="small muted">{extra.size} · <span className="num">{extra.price}</span></div><div className="small">{t('free.with')}</div></div>
+          <button type="button" className="btn ghost" aria-label={t('qa.addAria', { name: extra.name })} onClick={() => addLine(niche, extra.line)}>{t('qa.add')}</button>
+        </div>
+      )}
       <form className="sbox" onSubmit={(e) => { e.preventDefault(); setPromo(promoInput); }}>
         <input value={promoInput} onChange={(e) => setPromoInput(e.target.value)} placeholder={t('promo')} aria-label={t('promo')} dir="ltr" />
         <button className="btn ghost" type="submit">{t('apply')}</button>

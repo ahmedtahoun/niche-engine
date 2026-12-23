@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
-export function Nav({ counts }: { counts: { orders: number; review: number; applied: number; carts?: number } }) {
+export function Nav({ counts }: { counts: { orders: number; review: number; applied: number; carts?: number; follow?: number } }) {
   const path = usePathname();
   const niche = useSearchParams().get('niche');
   const q = niche ? `?niche=${niche}` : '';
@@ -10,6 +10,7 @@ export function Nav({ counts }: { counts: { orders: number; review: number; appl
     ['/admin', 'Overview'],
     ['/admin/orders', 'Orders', counts.orders],
     ['/admin/carts', 'Abandoned carts', counts.carts],
+    ['/admin/followups', 'Follow-ups', counts.follow],
     ['/admin/traffic', 'Traffic'],
     ['/admin/customers', 'Customers'],
     ['/admin/sellers', 'Sellers', counts.applied],

@@ -53,6 +53,7 @@ export function ArchHome({ cfg, s, products, byOf, box, reviews, faq, guides }: 
         <section className="band why" aria-labelledby="why-h">
           <h2 id="why-h">{text(cfg.why.title)}</h2>
           <div>{cfg.why.points.map((x) => <div key={x.ar}><h3>{text(x)}</h3><p>{text(x.text)}</p></div>)}</div>
+          {cfg.story && <Link className="more" href={s.href('/about')}>{s.t('story.read')}</Link>}
         </section>
       )}
       {reviews.length > 0 && (

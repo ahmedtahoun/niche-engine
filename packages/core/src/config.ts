@@ -136,6 +136,8 @@ export interface NicheConfig {
   /** Orders whose goods (after bundle discounts) reach this ship free; the platform pays the courier. */
   freeShippingOverEgp?: number;
   /** Cart hint while under the free-shipping line: when the gap is at most unitEgp, say e.g. "about 1 more bag". */
+  /** Reorder reminders (admin → Follow-ups): how much of the product one customer uses a day. */
+  reorder?: { gramsPerDay: number };
   freeShippingHint?: { unitEgp: number; ar: string; en: string };
   risk: {
     depositAboveEgp: number;
@@ -177,6 +179,8 @@ export interface NicheConfig {
   hero?: { title: Bilingual; subtitle: Bilingual; cta: Bilingual; badges?: Bilingual[] };
   /** Bags cut out of their photos (scripts/cut-bags.mjs): <dir>/<product slug>.webp, the arch colour behind each, and the three in the hero (front one first). Turns on the arch design. */
   bags?: { dir: string; colors: Record<string, string>; hero: string[] };
+  /** The About page (/about): a story told from checked facts, with its sources. */
+  story?: { title: Bilingual; lead: Bilingual; description: Bilingual; parts: { title: Bilingual; text: Bilingual[] }[]; note?: Bilingual; sources?: { name: string; url: string }[] };
   /** "Why us" on the home page: true, short statements. */
   why?: { title: Bilingual; points: (Bilingual & { text: Bilingual })[] };
   /** Emoji shown before tasting notes that contain a word (Arabic or English), e.g. { "شوكولاتة": "🍫" }. */

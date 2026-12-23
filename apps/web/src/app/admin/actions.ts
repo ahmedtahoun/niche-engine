@@ -24,6 +24,8 @@ import { markPaid, paidThisCycle, sellerCycle } from '@/lib/payouts';
 import { allow, clientIp } from '@/lib/rate-limit';
 import { connectWebhook } from '@/lib/telegram-setup';
 import { reminderWaLink } from '@/lib/abandoned';
+import { followUpLink, markSent, stopReminders, type FollowUpKind } from '@/lib/followups';
+import { customerKey } from '@/lib/session';
 
 async function guard() {
   if (!(await isAdmin())) redirect('/admin/login');
@@ -446,6 +448,27 @@ export async function deleteReviewAction(productId: string, index: number) {
   await saveProduct({ ...structuredClone(p), reviews: p.reviews.filter((_, i) => i !== index) });
   done();
   revalidatePath('/', 'layout');
+}
+
+// ---------- follow-ups (reorder and review messages) ----------
+/** "Send on WhatsApp": remembers it was sent, then opens WhatsApp with the message ready. */
+export async function sendFollowUp(orderId: number, kind: FollowUpKind, lang: 'ar' | 'en') {
+  await guard();
+  const o = await orderById(orderId);
+  const cfg = o && getNiche(o.niche);
+  if (!o || !cfg || o.status !== 'delivered') return;
+  await markSent(o.niche, kind, o.id);
+  revalidatePath('/admin/followups');
+  redirect(followUpLink({ kind, order: o }, cfg, (await catalog()).products, lang));
+}
+
+/** Not this time (skip), or never again for this customer (stop). */
+export async function skipFollowUp(orderId: number, kind: FollowUpKind, forever: boolean) {
+  await guard();
+  const o = await orderById(orderId);
+  if (!o) return;
+  await (forever ? stopReminders(o.niche, customerKey(o.customer.phone)) : markSent(o.niche, kind, o.id));
+  revalidatePath('/admin/followups');
 }
 
 // ---------- payouts ----------

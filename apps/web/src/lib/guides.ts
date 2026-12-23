@@ -18,6 +18,8 @@ export interface Guide {
   related?: { family?: string; category?: string };
   /** Coffees this page is about, in this order (sold-out ones too): the price table and the cards show only these. */
   products?: string[];
+  /** A box this page recommends: a link with its live price under the short answer. */
+  box?: string;
   /** The brewing method this page teaches (a value id of the niche's brew choice) and its recipe in one line, for coffee pages. */
   brew?: { method: string; recipe: { ar: string; en: string } };
   /** First published, when the text changed later. */
@@ -360,6 +362,51 @@ const COFFEE: Guide[] = [
     priceTable: true,
     products: ['amber', 'chrome', 'sienna', 'brazil-red-catuai'],
     updated: '2026-12-22',
+  },
+  {
+    slug: 'coffee-gift-egypt',
+    emoji: '🎁',
+    title: { ar: 'هدية لحد بيحب القهوة: تختار إيه؟', en: 'A coffee gift in Egypt: what to choose' },
+    description: { ar: 'إزاي تختار هدية قهوة مختصة في مصر: اعرف بيحضّرها إزاي، وامتى تختار بوكس فيه كذا نوع.', en: 'How to choose a specialty coffee gift in Egypt: check how they brew, and when a mixed box is the safer choice.' },
+    short: {
+      ar: 'لو مش عارف ذوقه، هات له كذا نوع صغير بدل كيس كبير واحد. صندوق الاكتشاف عندنا فيه 3 أكياس 250 جم: كروم وإثيوبيا ليمو والبرازيل سيرادو. القهوة حبوب كاملة، فاتأكد إن عنده مطحنة.',
+      en: 'If you don’t know their taste, give a few small bags instead of one big one. Our discovery box has three 250 g bags: Chrome, Ethiopia Limu and Brazil Cerrado. They are whole beans, so check that they have a grinder.',
+    },
+    sections: [
+      { h: { ar: 'اسأل عن المطحنة الأول', en: 'Check for a grinder first' }, p: { ar: 'إحنا بنبيع حبوب كاملة بس. لو معندوش مطحنة، يقدر يطحنها عند أي محل بن قريب منه على طريقته. ولو بيستخدم مكنة كبسولات، الحبوب مش هتنفعه.', en: 'We sell whole beans only. Without a grinder, they can have a local coffee shop grind the beans for their method. If they only use a capsule machine, beans won’t work for them.' } },
+      { h: { ar: 'اختار حسب هو بيشربها إزاي', en: 'Match how they drink it' }, p: { ar: 'بيشربها باللبن أو اسبريسو؟ اختار بلند بنكهات شوكولاتة وكراميل زي كروم. بيعمل V60 أو فلتر؟ هيستمتع أكتر بقهوة أحادية المصدر زي إثيوبيا.', en: 'With milk, or as espresso? Pick a blend with chocolate and caramel notes, such as Chrome. V60 or filter? They will enjoy a single origin more, such as one from Ethiopia.' } },
+      { h: { ar: 'مش عارف ذوقه؟ هات كذا نوع', en: 'Not sure? Give variety' }, p: { ar: 'تلات قهوات مختلفة أحسن من كيلو من نوع واحد ممكن ميعجبوش. في صندوق الاكتشاف: كروم كراميل وشوكولاتة، وليمو شوكولاتة وشاي أسود وبرتقال، وسيرادو بندق وقصب السكر.', en: 'Three different coffees beat a kilo of one they may not like. In the discovery box, Chrome is caramel and chocolate, Limu is chocolate, black tea and orange, and Cerrado is hazelnut and sugar cane.' } },
+      { h: { ar: 'اطلبها بدري وعلى عنوانك', en: 'Order early, to your own address' }, p: { ar: 'التوصيل بياخد 2–4 أيام، والدفع كاش للمندوب. فالأسهل تستلمها إنت الأول وبعدين تديها بإيدك، علشان محدش يدفع تمن هديته.', en: 'Delivery takes 2–4 days and payment is cash to the courier. It is easiest to receive it yourself and hand it over, so nobody pays for their own gift.' } },
+    ],
+    faq: [
+      { q: { ar: 'صندوق الاكتشاف فيه إيه؟', en: 'What is in the discovery box?' }, a: { ar: '3 أكياس، كل كيس 250 جم حبوب كاملة: كروم بلند، وإثيوبيا ليمو، والبرازيل سيرادو.', en: 'Three bags of whole beans, 250 g each: Chrome Blend, Ethiopia Limu and Brazil Cerrado.' } },
+      { q: { ar: 'القهوة تتشرب خلال قد إيه؟', en: 'How soon should they drink it?' }, a: { ar: 'غالباً بتبقى أحلى خلال 2–4 أسابيع من فتح الكيس. يفتح كيس كيس، ويسيب الباقي مقفول.', en: 'It usually tastes best within 2–4 weeks of opening. Open one bag at a time and keep the others sealed.' } },
+    ],
+    products: ['chrome', 'ethiopia-limu', 'brazil-red-catuai'],
+    box: 'discovery_box',
+    updated: '2026-12-23',
+  },
+  {
+    slug: 'specialty-vs-commercial-coffee',
+    emoji: '⚖️',
+    title: { ar: 'الفرق بين البن المختص والبن التجاري', en: 'Specialty vs commercial coffee: what is the difference?' },
+    description: { ar: 'يعني إيه بن مختص، وإيه حكاية الـ 80 درجة، وإزاي تفرّق بينه وبين البن التجاري قبل ما تشتري في مصر.', en: 'What specialty coffee means, what the 80-point score is, and how to tell it from commercial coffee before you buy in Egypt.' },
+    short: {
+      ar: 'البن المختص هو اللي بياخد 80 درجة أو أكتر من 100 في اختبار تذوق متخصص، وعيوبه قليلة. البن التجاري بيتباع بكميات كبيرة، وغالباً من غير تفاصيل عن مصدره، وبيركّز على السعر وثبات الطعم.',
+      en: 'Specialty coffee is generally defined as coffee that scores 80 or more out of 100 in a professional tasting, with very few defects. Commercial coffee is sold in volume, often with little detail about its origin, and focuses on price and a steady taste.',
+    },
+    sections: [
+      { h: { ar: 'يعني إيه 80 درجة؟', en: 'What does 80 points mean?' }, p: { ar: 'متذوقين مدربين بيقيّموا الريحة والنكهة والحموضة والقوام والتوازن، وبيدوا البن درجة من 100. من 80 وطالع هو الحد المتعارف عليه للبن المختص. الدرجة بتوصف الجودة، مش بتقول هيعجبك ولا لأ.', en: 'Trained tasters rate aroma, flavour, acidity, body and balance, and give the coffee a score out of 100. From 80 up is the widely accepted line for specialty. The score describes quality; it does not say whether you will like it.' } },
+      { h: { ar: 'المعلومات اللي على الكيس', en: 'What the bag tells you' }, p: { ar: 'البن المختص غالباً مكتوب عليه البلد، وأحياناً المنطقة والسلالة وطريقة المعالجة والنكهات. البن التجاري غالباً مكتوب عليه درجة التحميص أو "سادة" و"محوّج" بس.', en: 'Specialty bags usually name the country, and sometimes the region, variety, process and tasting notes. Commercial bags often give only the roast level, or whether it is plain or spiced.' } },
+      { h: { ar: 'الطعم', en: 'The taste' }, p: { ar: 'في البن المختص بتلاقي نكهات واضحة ومختلفة من بلد لبلد: شوكولاتة ومكسرات، أو فواكه وزهور. البن التجاري طعمه أقرب لبعضه، وكتير منه تحميصه أغمق.', en: 'Specialty coffee shows clear flavours that change from place to place: chocolate and nuts, or fruit and flowers. Commercial coffees taste more alike, and many are roasted darker.' } },
+      { h: { ar: 'السعر، وامتى يستاهل', en: 'Price, and when it is worth it' }, p: { ar: 'البن المختص أغلى. لو بتشرب قهوتك محوّجة أو بسكر كتير، ممكن الفرق ميبانش قوي. لو بتشربها سادة أو V60 أو اسبريسو، الفرق بيبان أكتر. جرّب 250 جم قبل ما تاخد كيلو.', en: 'Specialty costs more. If you drink coffee spiced or with a lot of sugar, you may not notice much difference. Black, in a V60 or as espresso, it shows more. Try 250 g before you buy a kilo.' } },
+    ],
+    faq: [
+      { q: { ar: 'البن المختص يعني أرابيكا؟', en: 'Does specialty mean arabica?' }, a: { ar: 'مش بالظبط. معظم البن المختص أرابيكا، بس مش كل أرابيكا مختص. اللي بيفرق هو الجودة ودرجة التذوق، مش كلمة "أرابيكا" على الكيس.', en: 'Not exactly. Most specialty coffee is arabica, but not all arabica is specialty. What counts is the quality and tasting score, not the word "arabica" on the bag.' } },
+      { q: { ar: 'ينفع أعمل قهوة تركي ببن مختص؟', en: 'Can I make Turkish coffee with specialty beans?' }, a: { ar: 'آه، بطحنة ناعمة جداً. النكهات بتاعة الشوكولاتة والمكسرات بتطلع حلوة في الكنكة.', en: 'Yes, ground extra fine. Chocolate and nut flavours work well in a kanaka.' } },
+    ],
+    related: { category: 'single-origin' },
+    updated: '2026-12-23',
   },
 ];
 

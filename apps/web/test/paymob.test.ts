@@ -8,7 +8,7 @@ import { awaitsCard, cardPaid, draftOrder, orderById, type Order } from '../src/
 import { codSplit, moveOrderTo, settleShipments } from '../src/lib/fulfillment.ts';
 import { orderToRow, rowToOrder, type OrderRow } from '../src/lib/store/rows.ts';
 import { store } from '../src/lib/store/index.ts';
-import { cardAvailable, cardCheckoutUrl, readReturn, readWebhook, recordPayment, signature, switchToCash } from '../src/lib/paymob.ts';
+import { cardAvailable, payWays, cardCheckoutUrl, readReturn, readWebhook, recordPayment, signature, switchToCash } from '../src/lib/paymob.ts';
 
 const KEYS = { PAYMOB_SECRET_KEY: 'egy_sk_live_x', PAYMOB_PUBLIC_KEY: 'egy_pk_live_x', PAYMOB_HMAC_SECRET: 'hmac-for-tests', PAYMOB_CARD_INTEGRATION_ID: '123' };
 beforeEach(() => { freshStore(); Object.assign(process.env, KEYS); });
@@ -54,6 +54,26 @@ test('the card option needs all four settings; test keys show to a tester only',
   const t = { ...KEYS, PAYMOB_SECRET_KEY: 'egy_sk_test_x' };
   assert.equal(cardAvailable(false, t), false);
   assert.equal(cardAvailable(true, t), true);
+});
+
+test('mobile wallets: offered next to cards, or alone, and paid the same way', async () => {
+  assert.equal(payWays(KEYS), 'card');
+  assert.equal(payWays({ ...KEYS, PAYMOB_WALLET_INTEGRATION_ID: '456' }), 'both');
+  const only = { ...KEYS, PAYMOB_CARD_INTEGRATION_ID: '', PAYMOB_WALLET_INTEGRATION_ID: '456' };
+  assert.equal(payWays(only), 'wallet');
+  assert.equal(cardAvailable(false, only), true);
+  assert.equal(cardAvailable(false, { ...only, PAYMOB_WALLET_INTEGRATION_ID: 'x' }), false);
+  process.env.PAYMOB_WALLET_INTEGRATION_ID = '456';
+  try {
+    const o = await cardOrder();
+    const calls: { body: any; auth: string }[] = [];
+    await cardCheckoutUrl(o.id, fake(calls));
+    assert.deepEqual(calls[0].body.payment_methods, [123, 456]);
+  } finally { delete process.env.PAYMOB_WALLET_INTEGRATION_ID; }
+  const flat: Record<string, unknown> = { id: 9, amount_cents: 100, currency: 'EGP', success: true, order: 1, 'source_data.type': 'wallet', 'source_data.sub_type': 'wallet', 'source_data.pan': '01000000123' };
+  const back = readReturn(new URLSearchParams({ ...Object.fromEntries(Object.entries(flat).map(([k, v]) => [k, String(v)])), hmac: signature(flat, KEYS.PAYMOB_HMAC_SECRET) }));
+  assert.equal(back?.wallet, true);
+  assert.equal(back?.label, 'wallet •••• 0123');
 });
 
 test('Paymob is asked for the exact order total, and the order waits', async () => {

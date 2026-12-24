@@ -5,6 +5,14 @@
   "brand": {
     "nameAr": "محمصة القاهرة",
     "nameEn": "Cairo Roast",
+    "instapay": {
+      "to": "100065578454",
+      "name": "Where To Spot",
+      "bank": {
+        "ar": "البنك التجاري الدولي CIB",
+        "en": "Commercial International Bank (CIB)"
+      }
+    },
     "domain": "cairoroast.com",
     "logo": "/brands/coffee/mark.svg",
     "icon": "/brands/coffee/icon.svg",

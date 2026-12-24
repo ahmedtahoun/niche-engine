@@ -67,7 +67,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       {o.status === 'awaiting_confirm' && o.payment !== 'card' && <div className="note warn">{t('ord.awaiting')}</div>}
       {o.status === 'cancelled' && <div className="note warn">{t('ord.cancelled')}</div>}
       {r >= 0 && r < 4 && !unpaid && <div className="eta"><b>{t('ord.eta', { day: s.date(etaDate(o.customer.governorate), true) })}</b><span>{t('ord.call')}</span></div>}
-      {transfer > 0 && cfg.brand.whatsapp && <InstapayBox to={ip?.to} name={ip?.name} amount={transfer} deposit={o.payment === 'cod'} waHref={waLink(cfg.brand.whatsapp, t(ip ? 'ip.sendText' : 'ip.askText', { brand: s.brand(cfg), id: o.id, x: egp(transfer) }))} />}
+      {transfer > 0 && cfg.brand.whatsapp && <InstapayBox to={ip?.to} name={ip?.name} bank={ip?.bank} amount={transfer} deposit={o.payment === 'cod'} waHref={waLink(cfg.brand.whatsapp, t(ip ? 'ip.sendText' : 'ip.askText', { brand: s.brand(cfg), id: o.id, x: egp(transfer) }))} />}
       {o.status !== 'cancelled' && (
         <div className="tl">
           {STEPS.map((step, i) => (

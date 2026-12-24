@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { InstapayBox } from './InstapayBox';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { placeOrder, type CheckoutForm as Form } from '@/app/actions';
@@ -20,8 +21,8 @@ export interface Me { name: string; phone: string; governorate: string; area: st
 
 export interface WalletView { balance: number; nextExpiry: { amount: number; at: string } | null }
 
-export function CheckoutForm({ card, tester, niche, governorates, initialPromo, openBeforePay, depositAbove, deposit, eta, me, wallet, returnsHref, privacyHref }: {
-  /** Card payment is on (Paymob keys are set). */ card: boolean; tester: boolean; niche: string; governorates: string[]; initialPromo: string; openBeforePay: boolean; depositAbove: number; deposit: number; eta: Record<string, string>; me: Me | null; /** Coffee store: link to /returns, with the coffee rules shown above the order button. */ returnsHref?: string; /** Link to the store's privacy policy, after the data note. */ privacyHref?: string; wallet: WalletView | null;
+export function CheckoutForm({ instapay, card, tester, niche, governorates, initialPromo, openBeforePay, depositAbove, deposit, eta, me, wallet, returnsHref, privacyHref }: {
+  /** Where InstaPay transfers go. */ instapay?: { to: string; name?: string }; /** Card payment is on (Paymob keys are set). */ card: boolean; tester: boolean; niche: string; governorates: string[]; initialPromo: string; openBeforePay: boolean; depositAbove: number; deposit: number; eta: Record<string, string>; me: Me | null; /** Coffee store: link to /returns, with the coffee rules shown above the order button. */ returnsHref?: string; /** Link to the store's privacy policy, after the data note. */ privacyHref?: string; wallet: WalletView | null;
 }) {
   const router = useRouter();
   const s = useSpeak();
@@ -113,6 +114,7 @@ export function CheckoutForm({ card, tester, niche, governorates, initialPromo, 
         <label className="radio"><input type="radio" name="pay" checked={form.payment === 'cod'} onChange={() => setForm({ ...form, payment: 'cod' })} /><div><b>{t('cod')}</b><span className="muted">{openBeforePay ? t(returnsHref ? 'ret.codOpen' : 'codOpen') : t('codPlain')}</span></div></label>
         {card && <label className="radio"><input type="radio" name="pay" checked={form.payment === 'card'} onChange={() => setForm({ ...form, payment: 'card' })} /><div><b>{t('card')}</b><span className="muted">{t('card.text')}</span></div></label>}
         <label className="radio"><input type="radio" name="pay" checked={form.payment === 'instapay'} onChange={() => setForm({ ...form, payment: 'instapay' })} /><div><b>{t('instapay')}</b><span className="muted">{t('instapayText')}</span></div></label>
+        {form.payment === 'instapay' && instapay && q && <InstapayBox to={instapay.to} name={instapay.name} amount={Math.round(q.total)} />}
         {err('payment')}
       </fieldset>
       {q?.depositRequired && form.payment === 'cod' && <div className="note warn">{t('co.deposit', { above: egp(depositAbove), x: egp(deposit) })}</div>}

@@ -7,6 +7,7 @@ import { speaker } from '@/lib/lang';
 import { getNiche } from '@/lib/niches';
 import { waLink } from '@/lib/site';
 import { awaitsCard, cardPaid, getOrder } from '@/lib/orders';
+import { InstapayBox } from '@/components/InstapayBox';
 import { CardActions, PaidPixel } from '@/components/CardActions';
 import { publicQuote } from '@/lib/catalog';
 import Link from 'next/link';
@@ -52,10 +53,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const byCard = cardPaid(o);
   const unpaid = awaitsCard(o);
   const toPayAtDoor = Math.max(0, o.quote.total - (o.quote.depositRequired && o.payment === 'cod' ? o.quote.deposit : 0) - byCard);
+  // Money to send by InstaPay / wallet: the whole order, or the deposit of a large cash order. Gone once the order is accepted.
+  const transfer = r >= 0 && r < 2 ? (o.payment === 'instapay' ? Math.round(o.quote.total) : o.payment === 'cod' && o.quote.depositRequired ? Math.round(o.quote.deposit) : 0) : 0;
+  const ip = cfg.brand.instapay;
   return (
     <main className="page narrow">
       <h1 className="title">{t('order', { id: o.id })}</h1>
-      {o.status === 'confirmed' && <div className="note ok">{t('ord.confirmed')}</div>}
+      {o.status === 'confirmed' && transfer === 0 && <div className="note ok">{t('ord.confirmed')}</div>}
       {byCard > 0 && o.status !== 'cancelled' && <div className="note ok">{t('card.paid', { x: egp(byCard) })}</div>}
       {unpaid && <div className={`note ${pay === 'failed' || pay === 'retry' ? 'bad' : 'warn'}`}>{t(pay === 'failed' || pay === 'retry' ? 'card.failed' : pay === 'check' ? 'card.checking' : 'card.wait')}</div>}
       {unpaid && <CardActions niche={niche} id={o.id} due={egp(o.quote.total - byCard)} checking={pay === 'check'} />}
@@ -63,6 +67,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       {o.status === 'awaiting_confirm' && o.payment !== 'card' && <div className="note warn">{t('ord.awaiting')}</div>}
       {o.status === 'cancelled' && <div className="note warn">{t('ord.cancelled')}</div>}
       {r >= 0 && r < 4 && !unpaid && <div className="eta"><b>{t('ord.eta', { day: s.date(etaDate(o.customer.governorate), true) })}</b><span>{t('ord.call')}</span></div>}
+      {transfer > 0 && cfg.brand.whatsapp && <InstapayBox to={ip?.to} name={ip?.name} amount={transfer} deposit={o.payment === 'cod'} waHref={waLink(cfg.brand.whatsapp, t(ip ? 'ip.sendText' : 'ip.askText', { brand: s.brand(cfg), id: o.id, x: egp(transfer) }))} />}
       {o.status !== 'cancelled' && (
         <div className="tl">
           {STEPS.map((step, i) => (
@@ -70,7 +75,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           ))}
         </div>
       )}
-      {cfg.brand.whatsapp && o.status !== 'cancelled' && r < 4 && !unpaid && (
+      {cfg.brand.whatsapp && o.status !== 'cancelled' && r < 4 && !unpaid && transfer === 0 && (
         <a className="wa-confirm" href={waLink(cfg.brand.whatsapp, t('wa.confirmText', { brand: s.brand(cfg), id: o.id }))} rel="noopener" target="_blank">
           <b>💬 {t('wa.confirm')}</b>
           <span className="small">{t('wa.confirmSub')}</span>

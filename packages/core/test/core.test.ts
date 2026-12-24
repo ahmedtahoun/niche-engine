@@ -107,18 +107,22 @@ test('free shipping: goods at or over the line ship free and the platform pays t
   const coffee = load('coffee');
   const line = (unitPrice: number, qty = 1) => ({ sellerId: 'bonds', unitPrice, qty });
   const base = { bundleDiscount: 0, walletBalance: 0, useWallet: false, isFirstOrder: true };
-  const under = cartTotals({ ...base, lines: [line(1499)] }, coffee);
+  const under = cartTotals({ ...base, lines: [line(1449)] }, coffee);
   assert.equal(under.shipping, coffee.shippingEgp);
   assert.equal(under.shippingWaived, 0);
-  assert.equal(toFreeShipping(1499, coffee), 1);
-  // Two bags at 750 reach the 1,500 line.
-  const at = cartTotals({ ...base, lines: [line(750, 2)] }, coffee);
+  assert.equal(toFreeShipping(1449, coffee), 1);
+  // Two bags at 725 reach the 1,450 line.
+  const at = cartTotals({ ...base, lines: [line(725, 2)] }, coffee);
   assert.equal(at.shipping, 0);
   assert.equal(at.shippingWaived, coffee.shippingEgp);
-  assert.equal(at.total, 1500);
-  assert.equal(toFreeShipping(1500, coffee), null);
-  // Bundle discounts count: 1,540 of goods with a 60 bundle discount is under the line.
-  const bundle = cartTotals({ ...base, lines: [line(1540)], bundleDiscount: 60 }, coffee);
+  assert.equal(at.total, 1450);
+  assert.equal(toFreeShipping(1450, coffee), null);
+  // A 1 kg bag at 1,480 ships free and needs no deposit.
+  const kilo = cartTotals({ ...base, lines: [line(1480)] }, coffee);
+  assert.equal(kilo.total, 1480);
+  assert.ok(kilo.total <= coffee.risk.depositAboveEgp);
+  // Bundle discounts count: 1,500 of goods with a 60 bundle discount is under the line.
+  const bundle = cartTotals({ ...base, lines: [line(1500)], bundleDiscount: 60 }, coffee);
   assert.equal(bundle.shipping, coffee.shippingEgp);
   // A niche without a line always charges shipping.
   const umrah = load('umrah');
@@ -138,11 +142,11 @@ test('ROAST10: 10% off coffee picked on its own, never shipping or the Discovery
   assert.equal(one.promoDiscount, 30);
   assert.equal(one.shipping, 90);
   assert.equal(one.total, 360);
-  // Two bags (600) are under the 1,500 line: 540 + 90 shipping.
+  // Two bags (600) are under the 1,450 line: 540 + 90 shipping.
   const two = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 2 }] }, coffee);
   assert.equal(two.shipping, 90);
   assert.equal(two.total, 630);
-  // Five bags: free shipping is decided on the goods before the code (1,500), then 10% off.
+  // Five bags: free shipping is decided on the goods before the code (1,500, over the 1,450 line), then 10% off.
   const five = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 5 }] }, coffee);
   assert.equal(five.shipping, 0);
   assert.equal(five.total, 1350);

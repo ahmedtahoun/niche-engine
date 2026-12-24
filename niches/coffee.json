@@ -75,7 +75,7 @@
   "shippingEgp": 90,
   "deliveryDays": { "min": 2, "max": 4 },
   "feedCategory": "Food, Beverages & Tobacco > Beverages > Coffee",
-  "freeShippingOverEgp": 1500,
+  "freeShippingOverEgp": 1450,
   "passport": {
     "welcome": {
       "ar": "القاهرة",
@@ -282,8 +282,8 @@
         "en": "Delivery across Egypt"
       },
       {
-        "ar": "شحن مجاني من 1,500 ج",
-        "en": "Free delivery from EGP 1,500"
+        "ar": "شحن مجاني من 1,450 ج",
+        "en": "Free delivery from EGP 1,450"
       }
     ]
   },
@@ -634,8 +634,8 @@
         "en": "How do I pay?"
       },
       "a": {
-        "ar": "كاش للمندوب لما الطلب يوصلك. الطلبات اللي فوق {depositAbove} ج بس بيبقى ليها عربون {deposit} ج.",
-        "en": "Cash to the courier when your order arrives. Only orders over EGP {depositAbove} need a EGP {deposit} deposit."
+        "ar": "كاش للمندوب لما الطلب يوصلك، أو تحويل إنستاباي / محفظة موبايل وقت الطلب. الطلبات اللي فوق {depositAbove} ج بس بيبقى ليها عربون {deposit} ج.",
+        "en": "Cash to the courier when your order arrives, or an InstaPay / mobile wallet transfer when you order. Only orders over EGP {depositAbove} need a EGP {deposit} deposit."
       }
     }
   ],

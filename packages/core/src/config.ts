@@ -104,8 +104,8 @@ export interface NicheConfig {
     homeTitle?: Bilingual;
     /** Customer-service WhatsApp / phone, Egyptian format (e.g. 01109200150). Shown in the footer, the WhatsApp button and order pages. */
     whatsapp?: string;
-    /** Where customers send InstaPay / wallet transfers: a number or an address (name@instapay), and the name the bank shows. Without it, checkout sends them to WhatsApp. */
-    instapay?: { to: string; name?: string };
+    /** Where customers send InstaPay / wallet transfers: a number, an address (name@instapay) or, with `bank`, a bank account number, and the name the bank shows. Without it, checkout sends them to WhatsApp. */
+    instapay?: { to: string; name?: string; bank?: Bilingual };
     /** Meta Pixel id for this niche's site (public; shown in the page). META_PIXEL_IDS can override it. */
     metaPixelId?: string;
     /** Commercial register number: shown in the footer and in the store's structured data. */

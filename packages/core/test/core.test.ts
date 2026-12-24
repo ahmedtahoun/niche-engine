@@ -107,18 +107,18 @@ test('free shipping: goods at or over the line ship free and the platform pays t
   const coffee = load('coffee');
   const line = (unitPrice: number, qty = 1) => ({ sellerId: 'bonds', unitPrice, qty });
   const base = { bundleDiscount: 0, walletBalance: 0, useWallet: false, isFirstOrder: true };
-  const under = cartTotals({ ...base, lines: [line(799)] }, coffee);
+  const under = cartTotals({ ...base, lines: [line(1499)] }, coffee);
   assert.equal(under.shipping, coffee.shippingEgp);
   assert.equal(under.shippingWaived, 0);
-  assert.equal(toFreeShipping(799, coffee), 1);
-  // Two 250 g bags at 400 reach the 800 line.
-  const at = cartTotals({ ...base, lines: [line(400, 2)] }, coffee);
+  assert.equal(toFreeShipping(1499, coffee), 1);
+  // Two bags at 750 reach the 1,500 line.
+  const at = cartTotals({ ...base, lines: [line(750, 2)] }, coffee);
   assert.equal(at.shipping, 0);
   assert.equal(at.shippingWaived, coffee.shippingEgp);
-  assert.equal(at.total, 800);
-  assert.equal(toFreeShipping(800, coffee), null);
-  // Bundle discounts count: 840 of goods with a 60 bundle discount is under the line.
-  const bundle = cartTotals({ ...base, lines: [line(840)], bundleDiscount: 60 }, coffee);
+  assert.equal(at.total, 1500);
+  assert.equal(toFreeShipping(1500, coffee), null);
+  // Bundle discounts count: 1,540 of goods with a 60 bundle discount is under the line.
+  const bundle = cartTotals({ ...base, lines: [line(1540)], bundleDiscount: 60 }, coffee);
   assert.equal(bundle.shipping, coffee.shippingEgp);
   // A niche without a line always charges shipping.
   const umrah = load('umrah');
@@ -138,14 +138,14 @@ test('ROAST10: 10% off coffee picked on its own, never shipping or the Discovery
   assert.equal(one.promoDiscount, 30);
   assert.equal(one.shipping, 75);
   assert.equal(one.total, 345);
-  // Two bags (600) are under the 800 line: 540 + 75 shipping.
+  // Two bags (600) are under the 1,500 line: 540 + 75 shipping.
   const two = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 2 }] }, coffee);
   assert.equal(two.shipping, 75);
   assert.equal(two.total, 615);
-  // Three bags: free shipping is decided on the goods before the code (900), then 10% off.
-  const three = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 3 }] }, coffee);
-  assert.equal(three.shipping, 0);
-  assert.equal(three.total, 810);
+  // Five bags: free shipping is decided on the goods before the code (1,500), then 10% off.
+  const five = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 5 }] }, coffee);
+  assert.equal(five.shipping, 0);
+  assert.equal(five.total, 1350);
   // Box only: the code is refused with a reason; box + a bag: 10% of the bag only.
   const box = [{ sellerId: 'bonds', unitPrice: 300, qty: 1, inBundle: true }, { sellerId: 'bonds', unitPrice: 250, qty: 1, inBundle: true }];
   const boxOnly = cartTotals({ ...base, lines: box, bundleDiscount: 60 }, coffee);

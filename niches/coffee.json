@@ -75,7 +75,7 @@
   "shippingEgp": 75,
   "deliveryDays": { "min": 2, "max": 4 },
   "feedCategory": "Food, Beverages & Tobacco > Beverages > Coffee",
-  "freeShippingOverEgp": 800,
+  "freeShippingOverEgp": 1500,
   "passport": {
     "welcome": {
       "ar": "القاهرة",
@@ -282,8 +282,8 @@
         "en": "Delivery across Egypt"
       },
       {
-        "ar": "شحن مجاني من 800 ج",
-        "en": "Free delivery from EGP 800"
+        "ar": "شحن مجاني من 1,500 ج",
+        "en": "Free delivery from EGP 1,500"
       }
     ]
   },

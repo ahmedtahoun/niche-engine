@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { catalog } from '@/lib/catalog';
 import { customers } from '@/lib/customer-stats';
 import { getNiche } from '@/lib/niches';
-import { orderById, utmLabel, awaitsCard, cardPaid } from '@/lib/orders';
+import { orderById, lineContents, utmLabel, awaitsCard, cardPaid } from '@/lib/orders';
 import { customerKey } from '@/lib/session';
 import { waLink } from '@/lib/site';
 import { store } from '@/lib/store';
@@ -38,6 +38,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const history = await store().listOrders({ phone: o.customer.phone, limit: 200 });
   const c = customers(history, customerKey)[0];
   const q = o.quote;
+  const inside = lineContents(q);
   const byCard = cardPaid(o);
   const toCollect = Math.max(0, q.total - (q.depositRequired && o.payment === 'cod' ? q.deposit : 0) - byCard);
   const unpaidCard = awaitsCard(o);
@@ -82,7 +83,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <div className="tbl"><table className="t" style={{ minWidth: 520 }}>
               <thead><tr><th>Item</th><th className="r">Qty</th><th className="r">Amount</th></tr></thead>
               <tbody>{q.lines.map((l) => (
-                <tr key={l.key}><td className="ar"><b>{l.title}</b>{l.by ? <small className="sub2">{l.by}</small> : null}</td><td className="r">{l.qty}</td><td className="r">{EGP(l.amount)}</td></tr>
+                <tr key={l.key}><td className="ar"><b>{l.title}</b>{l.by ? <small className="sub2">{l.by}</small> : null}
+                  {l.isBundle && inside[l.key] && <ul className="box-in">{inside[l.key].map((i, n) => <li key={n}>{i.name} · {i.variant} × {i.qty}</li>)}</ul>}</td><td className="r">{l.qty}</td><td className="r">{EGP(l.amount)}</td></tr>
               ))}</tbody>
             </table></div>
             <dl className="facts-dl totals">

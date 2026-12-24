@@ -146,3 +146,25 @@ export function findDuplicate(recent: Order[], o: { cart: CartLine[]; customer: 
   const who = (c: Order['customer']) => [c.phone, c.name, c.governorate, c.area, c.address, c.landmark];
   return recent.find((x) => x.status !== 'cancelled' && now - Date.parse(x.createdAt) < DUPLICATE_WINDOW_MS && same(x.cart, o.cart) && same(who(x.customer), who(o.customer))) ?? null;
 }
+
+/**
+ * What each line of an order is made of, by line key: the products inside a box, one entry for a plain product.
+ * Read from the order's own saved items (they follow the lines, in order), so it stays right when a box changes
+ * later. Stops at the first line that doesn't add up, rather than guess.
+ */
+export function lineContents(q: Pick<Order['quote'], 'lines' | 'items'>): Record<string, Order['items']> {
+  const out: Record<string, Order['items']> = {};
+  let at = 0;
+  for (const l of q.lines) {
+    const mine: Order['items'] = [];
+    let sum = 0;
+    while (at < q.items.length && sum < l.amount) {
+      const i = q.items[at++];
+      mine.push(i);
+      sum += i.unitPrice * i.qty;
+    }
+    if (sum !== l.amount) break;
+    out[l.key] = mine;
+  }
+  return out;
+}

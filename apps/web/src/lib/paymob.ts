@@ -1,4 +1,4 @@
-// Card payments through Paymob's hosted checkout (server only), the same flow as shop.wheretospot.com.
+// Card and mobile-wallet payments through Paymob's hosted checkout (server only), the same flow as shop.wheretospot.com.
 //
 // The order is saved first as "awaiting_confirm" and nothing ships. The customer pays on Paymob's own page
 // (card numbers never touch this site). Paymob then calls /api/paymob (server to server) and sends the
@@ -6,7 +6,8 @@
 // by its transaction id, only for the order whose own payment page it came from.
 //
 // Settings (Cloudflare secrets, never in git): PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, PAYMOB_HMAC_SECRET,
-// PAYMOB_CARD_INTEGRATION_ID. Without all four, the card option doesn't show. With test keys, only a
+// and PAYMOB_CARD_INTEGRATION_ID and/or PAYMOB_WALLET_INTEGRATION_ID (one integration per way to pay; the customer
+// picks on Paymob's page). Without the three keys and one integration, the option doesn't show. With test keys, only a
 // checkout opened with ?paytest=1 shows it, and a test payment never ships an order.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { NicheConfig } from '@niche-engine/core';
@@ -23,15 +24,23 @@ export function paymobConfig(env: Env = process.env) {
   const secretKey = env.PAYMOB_SECRET_KEY?.trim() ?? '';
   const publicKey = env.PAYMOB_PUBLIC_KEY?.trim() ?? '';
   const hmacSecret = env.PAYMOB_HMAC_SECRET?.trim() ?? '';
-  const integrationId = Number(env.PAYMOB_CARD_INTEGRATION_ID?.trim() || 0);
-  if (!secretKey || !publicKey || !hmacSecret || !Number.isSafeInteger(integrationId) || integrationId <= 0) return null;
-  return { secretKey, publicKey, hmacSecret, integrationId, test: /_test_/.test(secretKey), base: (env.PAYMOB_API_BASE || 'https://accept.paymob.com').replace(/\/$/, '') };
+  const idOf = (x?: string) => { const n = Number(x?.trim() || 0); return Number.isSafeInteger(n) && n > 0 ? n : 0; };
+  const cardId = idOf(env.PAYMOB_CARD_INTEGRATION_ID), walletId = idOf(env.PAYMOB_WALLET_INTEGRATION_ID);
+  if (!secretKey || !publicKey || !hmacSecret || !(cardId || walletId)) return null;
+  return { secretKey, publicKey, hmacSecret, cardId, walletId, integrationIds: [cardId, walletId].filter(Boolean), test: /_test_/.test(secretKey), base: (env.PAYMOB_API_BASE || 'https://accept.paymob.com').replace(/\/$/, '') };
 }
 
 /** Can this checkout offer cards? Test keys show only to a tester (?paytest=1). */
 export function cardAvailable(tester = false, env: Env = process.env): boolean {
   const c = paymobConfig(env);
   return Boolean(c && (!c.test || tester));
+}
+
+/** Which ways to pay Paymob's page offers, for the texts. */
+export type PayWays = 'card' | 'wallet' | 'both';
+export function payWays(env: Env = process.env): PayWays {
+  const c = paymobConfig(env);
+  return c?.walletId ? (c.cardId ? 'both' : 'wallet') : 'card';
 }
 
 /** What is still to pay on an order, in piastres. */
@@ -67,7 +76,7 @@ export async function cardCheckoutUrl(orderId: number, fetcher: typeof fetch = f
       headers: { Authorization: `Token ${c.secretKey}`, 'Content-Type': 'application/json', Accept: 'application/json' },
       signal: AbortSignal.timeout(20_000),
       body: JSON.stringify({
-        amount, currency: 'EGP', payment_methods: [c.integrationId],
+        amount, currency: 'EGP', payment_methods: c.integrationIds,
         // One line for the whole order, so discounts and delivery always add up to the amount.
         items: [{ name: cut(`${cfg.brand.nameEn} order ${o.id}`, 50), amount, quantity: 1, description: cut(o.items.map((i) => `${i.qty}x ${i.name}`).join(', '), 255) }],
         billing_data: {
@@ -99,7 +108,7 @@ export async function cardCheckoutUrl(orderId: number, fetcher: typeof fetch = f
 
 // ---------- what Paymob sends back ----------
 
-export interface Txn { id: string; ref: string; /** Paymob's own order number (signed). */ paymobOrder: string; amountCents: number; currency: string; success: boolean; pending: boolean; reversed: boolean; label: string }
+export interface Txn { id: string; ref: string; /** Paymob's own order number (signed). */ paymobOrder: string; amountCents: number; currency: string; success: boolean; pending: boolean; reversed: boolean; /** Paid from a mobile wallet, not a card. */ wallet: boolean; label: string }
 
 /** Paymob's signed fields, in its order (joined, then HMAC SHA-512). */
 const SIGNED = ['amount_cents', 'created_at', 'currency', 'error_occured', 'has_parent_transaction', 'id', 'integration_id', 'is_3d_secure', 'is_auth', 'is_capture',
@@ -122,7 +131,8 @@ const yes = (x: unknown) => x === true || x === 'true';
 const toTxn = (t: Flat, ref: unknown): Txn => ({
   id: String(t.id ?? ''), ref: String(ref ?? ''), paymobOrder: String(t.order ?? ''), amountCents: Number(t.amount_cents), currency: String(t.currency ?? ''),
   success: yes(t.success), pending: yes(t.pending), reversed: yes(t.is_voided) || yes(t.is_refunded) || yes(t.is_void) || yes(t.is_refund),
-  label: [t['source_data.sub_type'], t['source_data.pan'] ? `•••• ${t['source_data.pan']}` : ''].filter(Boolean).join(' ').slice(0, 60),
+  wallet: String(t['source_data.type'] ?? '').toLowerCase() === 'wallet',
+  label: [t['source_data.sub_type'], t['source_data.pan'] ? `•••• ${String(t['source_data.pan']).slice(-4)}` : ''].filter(Boolean).join(' ').slice(0, 60),
 });
 
 /** The webhook's transaction; 'bad' when the signature is wrong, null when it isn't a transaction. */
@@ -179,9 +189,9 @@ export async function recordPayment(t: Txn): Promise<Recorded> {
     // Seen already (the webhook and the customer's return both report it): nothing to do.
     if (o?.card?.payments.some((p) => p.id === t.id)) return { order: o, completed: false, messages: [] };
     console.error(`[paymob] payment ${t.id} (${t.amountCents} piastres) matches no order: ${t.ref}`);
-    return { ...none, messages: orderAlerts(o?.niche ?? process.env.DEFAULT_NICHE ?? 'coffee', [`⚠️ وصل دفع بالكارت مش لاقيله طلب: ${t.amountCents / 100} ج\nرقم العملية في Paymob: ${t.id}`]) };
+    return { ...none, messages: orderAlerts(o?.niche ?? process.env.DEFAULT_NICHE ?? 'coffee', [`⚠️ وصل دفع على Paymob مش لاقيله طلب: ${t.amountCents / 100} ج\nرقم العملية في Paymob: ${t.id}`]) };
   }
-  const messages = orderAlerts(saved.niche, [`💳 ${flagged ? '⚠️ ' : ''}اتدفع ${(t.amountCents / 100).toLocaleString('en-US')} ج بالكارت · طلب #${saved.id}${flagged ? `\n${flagged}` : ''}\n${saved.customer.name}`]);
+  const messages = orderAlerts(saved.niche, [`💳 ${flagged ? '⚠️ ' : ''}اتدفع ${(t.amountCents / 100).toLocaleString('en-US')} ج ${t.wallet ? 'بالمحفظة' : 'بالكارت'} · طلب #${saved.id}${flagged ? `\n${flagged}` : ''}\n${saved.customer.name}`]);
   if (ships) messages.push(...(getNiche(saved.niche)?.risk.autoAccept ? await autoAccept(saved.id) : orderAlert(saved, 'confirmed')));
   return { order: await orderById(saved.id), completed: ships, messages };
 }

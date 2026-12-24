@@ -21,8 +21,8 @@ export interface Me { name: string; phone: string; governorate: string; area: st
 
 export interface WalletView { balance: number; nextExpiry: { amount: number; at: string } | null }
 
-export function CheckoutForm({ instapay, card, tester, niche, governorates, initialPromo, openBeforePay, depositAbove, deposit, eta, me, wallet, returnsHref, privacyHref }: {
-  /** Where InstaPay transfers go. */ instapay?: { to: string; name?: string; bank?: { ar: string; en?: string } }; /** Card payment is on (Paymob keys are set). */ card: boolean; tester: boolean; niche: string; governorates: string[]; initialPromo: string; openBeforePay: boolean; depositAbove: number; deposit: number; eta: Record<string, string>; me: Me | null; /** Coffee store: link to /returns, with the coffee rules shown above the order button. */ returnsHref?: string; /** Link to the store's privacy policy, after the data note. */ privacyHref?: string; wallet: WalletView | null;
+export function CheckoutForm({ instapay, card, ways, tester, niche, governorates, initialPromo, openBeforePay, depositAbove, deposit, eta, me, wallet, returnsHref, privacyHref }: {
+  /** Where InstaPay transfers go. */ instapay?: { to: string; name?: string; bank?: { ar: string; en?: string } }; /** Card payment is on (Paymob keys are set). */ card: boolean; /** What Paymob's page offers. */ ways?: 'card' | 'wallet' | 'both'; tester: boolean; niche: string; governorates: string[]; initialPromo: string; openBeforePay: boolean; depositAbove: number; deposit: number; eta: Record<string, string>; me: Me | null; /** Coffee store: link to /returns, with the coffee rules shown above the order button. */ returnsHref?: string; /** Link to the store's privacy policy, after the data note. */ privacyHref?: string; wallet: WalletView | null;
 }) {
   const router = useRouter();
   const s = useSpeak();
@@ -112,7 +112,7 @@ export function CheckoutForm({ instapay, card, tester, niche, governorates, init
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 8 }}>
         <legend className="h4">{t('payment')}</legend>
         <label className="radio"><input type="radio" name="pay" checked={form.payment === 'cod'} onChange={() => setForm({ ...form, payment: 'cod' })} /><div><b>{t('cod')}</b><span className="muted">{openBeforePay ? t(returnsHref ? 'ret.codOpen' : 'codOpen') : t('codPlain')}</span></div></label>
-        {card && <label className="radio"><input type="radio" name="pay" checked={form.payment === 'card'} onChange={() => setForm({ ...form, payment: 'card' })} /><div><b>{t('card')}</b><span className="muted">{t('card.text')}</span></div></label>}
+        {card && <label className="radio"><input type="radio" name="pay" checked={form.payment === 'card'} onChange={() => setForm({ ...form, payment: 'card' })} /><div><b>{t(ways === 'both' ? 'card.both' : ways === 'wallet' ? 'card.wallet' : 'card')}</b><span className="muted">{t('card.text')}</span></div></label>}
         <label className="radio"><input type="radio" name="pay" checked={form.payment === 'instapay'} onChange={() => setForm({ ...form, payment: 'instapay' })} /><div><b>{t(instapay?.bank ? 'instapayBank' : 'instapay')}</b><span className="muted">{t(instapay?.bank ? 'instapayBankText' : 'instapayText')}</span></div></label>
         {form.payment === 'instapay' && instapay && q && <InstapayBox to={instapay.to} name={instapay.name} bank={instapay.bank} amount={Math.round(q.total)} />}
         {err('payment')}

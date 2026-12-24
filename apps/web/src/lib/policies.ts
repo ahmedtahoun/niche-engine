@@ -4,7 +4,10 @@
 // lib/eta.ts, components/CheckoutForm.tsx); change them together.
 import type { NicheConfig } from '@niche-engine/core';
 import type { Lang } from './i18n.ts';
-import { cardAvailable } from './paymob.ts';
+import { cardAvailable, payWays } from './paymob.ts';
+
+const AR_WAYS = { card: 'فيزا / ماستركارد', wallet: 'محفظة موبايل', both: 'فيزا / ماستركارد / محفظة موبايل' };
+const EN_WAYS = { card: 'Visa / Mastercard', wallet: 'Mobile wallet', both: 'Visa / Mastercard / mobile wallet' };
 
 export type PolicySection = { id?: string; h: string; items?: string[]; text?: string };
 export type Policy = { title: string; updated: string; lead: string; sections: PolicySection[] };
@@ -59,7 +62,7 @@ const AR: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. مين بيشوف بياناتك', items: [
         '**شركة الشحن (بوسطة):** الاسم والرقم والعنوان عشان التوصيل.',
-        ...(cardAvailable() ? ['**شركة الدفع (Paymob):** لو دفعت بالكارت، الاسم والرقم والعنوان وقيمة الطلب. بيانات الكارت بتكتبها على صفحة Paymob ومش بتوصلنا.'] : []),
+        ...(cardAvailable() ? ['**شركة الدفع (Paymob):** لو دفعت بالكارت أو المحفظة، الاسم والرقم والعنوان وقيمة الطلب. بيانات الدفع بتكتبها على صفحة Paymob ومش بتوصلنا.'] : []),
         '**المحمصة اللي بتجهّز طلبك:** تفاصيل الطلب اللي محتاجاها عشان تجهّزه.',
         '**ميتا (فيسبوك وإنستجرام):** عشان نقيس الإعلانات، بنبعت رقمك واسمك الأول ومحافظتك **بشكل مشفّر بس**، وبكسل ميتا موجود على الموقع.',
         '**مزوّدي الخدمة** اللي بيشغّلوا المتجر (الاستضافة وقاعدة البيانات والمساعد الآلي)، وبيستخدموها لحسابنا بس.',
@@ -91,7 +94,7 @@ const AR: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. الدفع', items: [
         '**كاش عند الاستلام** للمندوب، أو **إنستاباي / محفظة موبايل** بعد تأكيد الطلب.',
-        ...(cardAvailable() ? ['**فيزا / ماستركارد** وقت الطلب على صفحة Paymob الآمنة. بنبدأ نجهز الطلب لما الدفع يوصل.'] : []),
+        ...(cardAvailable() ? [`**${AR_WAYS[payWays()]}** وقت الطلب على صفحة Paymob الآمنة. بنبدأ نجهز الطلب لما الدفع يوصل.`] : []),
         `الطلبات فوق ${v.above}: بنطلب ${v.deposit} بس مقدمًا على إنستاباي (قد مصاريف الشحن)، وبيتخصم من الإجمالي، وبيرجعلك كامل لو الطلب اتأخر أو مش مطابق.`,
       ] },
       { h: '4. عند الاستلام', items: [
@@ -154,7 +157,7 @@ const EN: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. Who sees your data', items: [
         '**The courier (Bosta):** your name, number and address, to deliver.',
-        ...(cardAvailable() ? ['**The payment company (Paymob):** if you pay by card, your name, number, address and the order total. You type your card details on Paymob’s page; they never reach us.'] : []),
+        ...(cardAvailable() ? ['**The payment company (Paymob):** if you pay by card or wallet, your name, number, address and the order total. You type your payment details on Paymob’s page; they never reach us.'] : []),
         '**The roaster preparing your order:** the order details it needs to prepare it.',
         '**Meta (Facebook and Instagram):** to measure ads, we send your phone, first name and governorate **in hashed form only**, and the Meta Pixel runs on the site.',
         '**Service providers** that run the store (hosting, database, the AI assistant), only on our behalf.',
@@ -186,7 +189,7 @@ const EN: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. Payment', items: [
         '**Cash on delivery** to the courier, or **InstaPay / mobile wallet** after the order is confirmed.',
-        ...(cardAvailable() ? ['**Visa / Mastercard** when you order, on Paymob’s secure page. We start preparing the order when the payment arrives.'] : []),
+        ...(cardAvailable() ? [`**${EN_WAYS[payWays()]}** when you order, on Paymob’s secure page. We start preparing the order when the payment arrives.`] : []),
         `Orders over ${v.above}: we ask for ${v.deposit} only in advance by InstaPay (the size of the delivery fee); it comes off the total and is refunded in full if the order is late or not as ordered.`,
       ] },
       { h: '4. On delivery', items: [

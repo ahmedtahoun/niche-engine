@@ -93,7 +93,7 @@
     "depositAboveEgp": 1500,
     "depositEgp": 90,
     "requireWhatsappConfirm": false,
-    "openBeforePay": true,
+    "openBeforePay": false,
     "autoAccept": true
   },
   "returnsPolicy": "coffee",

@@ -128,8 +128,13 @@ export function CheckoutForm({ card, tester, niche, governorates, initialPromo, 
       {q && q.promoDiscount > 0 && <div className="note ok">{t('promoOk', { x: egp(q.promoDiscount) })}</div>}
       {q && <Summary q={q} />}
       {err('cart')}
-      {returnsHref && <div className="note warn">{t('ret.checkout')} <a href={returnsHref} target="_blank" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('ret.read')}</a></div>}
-      <p className="muted" style={{ margin: 0 }}>{t('co.privacy')}{privacyHref && <> <a href={privacyHref} target="_blank" style={{ textDecoration: 'underline' }}>{t('ft.privacy')}</a></>}</p>
+      {(returnsHref || privacyHref) && (
+        <p className="muted small" style={{ margin: 0, textAlign: 'center' }}>
+          {returnsHref && <a href={returnsHref} target="_blank" style={{ textDecoration: 'underline' }}>{t('ret.read')}</a>}
+          {returnsHref && privacyHref && ' · '}
+          {privacyHref && <a href={privacyHref} target="_blank" style={{ textDecoration: 'underline' }}>{t('ft.privacyFull')}</a>}
+        </p>
+      )}
       <button className="btn primary block" type="submit" disabled={pending || !q}>{pending ? t('placing') : t(form.payment === 'card' ? 'card.go' : 'placeOrder', { x: q ? egp(q.total) : '' })}</button>
     </form>
   );

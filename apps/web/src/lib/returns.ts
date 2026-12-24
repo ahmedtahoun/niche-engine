@@ -8,7 +8,7 @@ type Policy = { title: string; updated: string; lead: string; box: Section; sect
 
 const AR: Policy = {
   title: 'سياسة الاسترجاع والاستبدال',
-  updated: 'آخر تحديث: 18 نوفمبر 2026',
+  updated: 'آخر تحديث: 24 ديسمبر 2026',
   lead: 'القهوة منتج غذائي، وبمجرد فتح الكيس لا يمكن أن تعود لحالتها الأصلية أو تُباع مرة أخرى. عشان كده شروط الاسترجاع للقهوة واضحة ومحددة.',
   box: {
     h: 'القهوة: برجاء القراءة قبل الطلب',
@@ -19,7 +19,7 @@ const AR: Policy = {
       '**الذوق ليس عيبًا.** درجة التحميص (فاتح أو غامق) والطعم والرائحة والقوة والحموضة ولون الحبوب وحجمها ودرجة الطحن أمور تخص الذوق الشخصي، ولا تُعتبر أبدًا سببًا لإرجاع أو استبدال كيس مفتوح. نكهات كل قهوة مكتوبة في صفحة المنتج، برجاء قراءتها قبل الطلب.',
       '**العيوب المقبولة، وهذه فقط:** أن تكون القهوة منتهية الصلاحية وقت الاستلام، أو بها عفن أو رطوبة أو أجسام غريبة، أو أن يصل الكيس ممزقًا أو بختم مفتوح.',
       '**قهوة أو حجم أو طحنة مختلفة:** إذا وصلك غير ما طلبته، أبلغنا خلال 48 ساعة من الاستلام **وقبل فتح الكيس**.',
-      '**عند الاستلام:** يمكنك فتح الشحنة ومعاينة الأكياس قبل الدفع، **من غير فتح كيس القهوة نفسه**. الكيس اللي يتفتح عند الاستلام لا يمكن رفضه ويُدفع ثمنه.',
+      '**عند الاستلام:** الشحنة بتتسلم مقفولة. لو كيس وصل ممزق أو بختم مفتوح، أبلغنا خلال 48 ساعة من الاستلام.',
       'الأكياس المقفولة (حبوب كاملة) المشتراة بالسعر الكامل يمكن إرجاعها خلال 14 يومًا من الاستلام.',
     ],
   },
@@ -34,7 +34,7 @@ const AR: Policy = {
 
 const EN: Policy = {
   title: 'Returns & exchanges policy',
-  updated: 'Last updated: 18 November 2026',
+  updated: 'Last updated: 24 December 2026',
   lead: 'Coffee is a food product: once a bag is opened, it can’t go back to its original condition or be sold again. That’s why our coffee return rules are clear and specific.',
   box: {
     h: 'Coffee: please read before ordering',
@@ -45,7 +45,7 @@ const EN: Policy = {
       '**Taste isn’t a defect.** Roast level (light or dark), taste, aroma, strength, acidity, bean colour and size, and grind are matters of personal taste. They are never a reason to return or exchange an opened bag. Each coffee’s tasting notes are on its product page: please read them before ordering.',
       '**The only defects we accept:** the coffee was past its expiry date when delivered; it has mould, moisture or foreign objects in it; or the bag arrived torn or with its seal broken.',
       '**Wrong coffee, size or grind:** tell us within 48 hours of delivery, **before opening the bag**.',
-      '**On delivery:** you can open the parcel and check the bags before you pay, **without opening a coffee bag**. A bag opened at delivery can’t be refused and must be paid for.',
+      '**On delivery:** the parcel is handed over closed. If a bag arrives torn or with its seal broken, tell us within 48 hours of delivery.',
       'Unopened whole-bean bags bought at full price can be returned within 14 days of delivery.',
     ],
   },

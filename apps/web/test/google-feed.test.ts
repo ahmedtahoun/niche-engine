@@ -23,7 +23,7 @@ test('one item per bag size and box, matching the page, in the language asked fo
   assert.equal(a.link, 'https://cairoroast.com/p/amber?weight=250&amp;lang=en');
   assert.match(xml, new RegExp(`amber-250g.*?<g:price>${(p.variants[0].price ?? p.price).toFixed(2)} EGP</g:price><g:condition>new`, 's'));
   assert.ok(items.every((x) => /coffee/i.test(x.title)), 'every title says it is coffee');
-  assert.match(xml, /<g:shipping><g:country>EG<\/g:country><g:price>75\.00 EGP<\/g:price><\/g:shipping>/);
+  assert.match(xml, /<g:shipping><g:country>EG<\/g:country><g:price>90\.00 EGP<\/g:price><\/g:shipping>/);
   for (const x of items) {
     assert.match(x.id, /^[A-Za-z0-9_-]{1,50}$/);
     assert.ok(['in_stock', 'out_of_stock'].includes(x.availability));

@@ -72,7 +72,7 @@
     "percent": 0.1,
     "days": 30
   },
-  "shippingEgp": 75,
+  "shippingEgp": 90,
   "deliveryDays": { "min": 2, "max": 4 },
   "feedCategory": "Food, Beverages & Tobacco > Beverages > Coffee",
   "freeShippingOverEgp": 1500,
@@ -91,7 +91,7 @@
   },
   "risk": {
     "depositAboveEgp": 1500,
-    "depositEgp": 75,
+    "depositEgp": 90,
     "requireWhatsappConfirm": false,
     "openBeforePay": true,
     "autoAccept": true

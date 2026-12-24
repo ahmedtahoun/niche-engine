@@ -133,15 +133,15 @@ test('ROAST10: 10% off coffee picked on its own, never shipping or the Discovery
   const coffee = load('coffee');
   const promo = coffee.promos.find((p) => p.code === 'ROAST10')!;
   const base = { bundleDiscount: 0, walletBalance: 0, useWallet: false, isFirstOrder: false, promo };
-  // 250 g Chrome at 300: 270 + 75 shipping.
+  // 250 g Chrome at 300: 270 + 90 shipping.
   const one = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 1 }] }, coffee);
   assert.equal(one.promoDiscount, 30);
-  assert.equal(one.shipping, 75);
-  assert.equal(one.total, 345);
-  // Two bags (600) are under the 1,500 line: 540 + 75 shipping.
+  assert.equal(one.shipping, 90);
+  assert.equal(one.total, 360);
+  // Two bags (600) are under the 1,500 line: 540 + 90 shipping.
   const two = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 2 }] }, coffee);
-  assert.equal(two.shipping, 75);
-  assert.equal(two.total, 615);
+  assert.equal(two.shipping, 90);
+  assert.equal(two.total, 630);
   // Five bags: free shipping is decided on the goods before the code (1,500), then 10% off.
   const five = cartTotals({ ...base, lines: [{ sellerId: 'bonds', unitPrice: 300, qty: 5 }] }, coffee);
   assert.equal(five.shipping, 0);

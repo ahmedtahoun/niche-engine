@@ -20,8 +20,8 @@ export interface Me { name: string; phone: string; governorate: string; area: st
 
 export interface WalletView { balance: number; nextExpiry: { amount: number; at: string } | null }
 
-export function CheckoutForm({ niche, governorates, initialPromo, openBeforePay, depositAbove, deposit, eta, me, wallet, returnsHref, privacyHref }: {
-  niche: string; governorates: string[]; initialPromo: string; openBeforePay: boolean; depositAbove: number; deposit: number; eta: Record<string, string>; me: Me | null; /** Coffee store: link to /returns, with the coffee rules shown above the order button. */ returnsHref?: string; /** Link to the store's privacy policy, after the data note. */ privacyHref?: string; wallet: WalletView | null;
+export function CheckoutForm({ card, tester, niche, governorates, initialPromo, openBeforePay, depositAbove, deposit, eta, me, wallet, returnsHref, privacyHref }: {
+  /** Card payment is on (Paymob keys are set). */ card: boolean; tester: boolean; niche: string; governorates: string[]; initialPromo: string; openBeforePay: boolean; depositAbove: number; deposit: number; eta: Record<string, string>; me: Me | null; /** Coffee store: link to /returns, with the coffee rules shown above the order button. */ returnsHref?: string; /** Link to the store's privacy policy, after the data note. */ privacyHref?: string; wallet: WalletView | null;
 }) {
   const router = useRouter();
   const s = useSpeak();
@@ -68,12 +68,14 @@ export function CheckoutForm({ niche, governorates, initialPromo, openBeforePay,
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
-      const r = await placeOrder(niche, lines, { ...form, utm: savedCampaign() });
+      const r = await placeOrder(niche, lines, { ...form, utm: savedCampaign(), ...(tester ? { tester } : {}) });
       if (r.ok) {
         // Same event id as the server's Conversions API event, so Meta counts it once.
-        if (q) track('Purchase', pixelData(q), purchaseEventId(r.id));
+        // A card order counts when it's paid (order page).
+        if (q && !r.card) track('Purchase', pixelData(q), purchaseEventId(r.id));
         writeCart(niche, []);
-        router.push(s.href(`/order/${r.id}`));
+        if (r.payUrl) { window.location.assign(r.payUrl); return; }
+        router.push(s.href(`/order/${r.id}${r.card ? '?pay=retry' : ''}`));
       } else setErrors(r.errors as Record<string, string>);
     });
   };
@@ -109,7 +111,9 @@ export function CheckoutForm({ niche, governorates, initialPromo, openBeforePay,
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 8 }}>
         <legend className="h4">{t('payment')}</legend>
         <label className="radio"><input type="radio" name="pay" checked={form.payment === 'cod'} onChange={() => setForm({ ...form, payment: 'cod' })} /><div><b>{t('cod')}</b><span className="muted">{openBeforePay ? t(returnsHref ? 'ret.codOpen' : 'codOpen') : t('codPlain')}</span></div></label>
+        {card && <label className="radio"><input type="radio" name="pay" checked={form.payment === 'card'} onChange={() => setForm({ ...form, payment: 'card' })} /><div><b>{t('card')}</b><span className="muted">{t('card.text')}</span></div></label>}
         <label className="radio"><input type="radio" name="pay" checked={form.payment === 'instapay'} onChange={() => setForm({ ...form, payment: 'instapay' })} /><div><b>{t('instapay')}</b><span className="muted">{t('instapayText')}</span></div></label>
+        {err('payment')}
       </fieldset>
       {q?.depositRequired && form.payment === 'cod' && <div className="note warn">{t('co.deposit', { above: egp(depositAbove), x: egp(deposit) })}</div>}
       {wallet && wallet.balance > 0 && (
@@ -126,7 +130,7 @@ export function CheckoutForm({ niche, governorates, initialPromo, openBeforePay,
       {err('cart')}
       {returnsHref && <div className="note warn">{t('ret.checkout')} <a href={returnsHref} target="_blank" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('ret.read')}</a></div>}
       <p className="muted" style={{ margin: 0 }}>{t('co.privacy')}{privacyHref && <> <a href={privacyHref} target="_blank" style={{ textDecoration: 'underline' }}>{t('ft.privacy')}</a></>}</p>
-      <button className="btn primary block" type="submit" disabled={pending || !q}>{pending ? t('placing') : t('placeOrder', { x: q ? egp(q.total) : '' })}</button>
+      <button className="btn primary block" type="submit" disabled={pending || !q}>{pending ? t('placing') : t(form.payment === 'card' ? 'card.go' : 'placeOrder', { x: q ? egp(q.total) : '' })}</button>
     </form>
   );
 }

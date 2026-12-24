@@ -4,7 +4,7 @@ import { orderAlert } from '@/bot/alerts';
 import { normalizeEgyptPhone } from '@niche-engine/core';
 import { catalog, publicQuote } from '@/lib/catalog';
 import { getNiche } from '@/lib/niches';
-import { applyStatus, cleanUtm, draftOrder, findDuplicate, getOrder, mutateOrder, ordersFor } from '@/lib/orders';
+import { applyStatus, awaitsCard, cleanUtm, draftOrder, findDuplicate, getOrder, mutateOrder, ordersFor } from '@/lib/orders';
 import { accountByPhone, createAccount, ensureCustomer, hasPassword, MIN_PASSWORD, saveAddress, signIn } from '@/lib/customers';
 import { takeStock } from '@/lib/stock';
 import { currentCustomer, endSession, isGuestOrder, rememberGuestOrder, startSession } from '@/lib/current-customer';
@@ -13,6 +13,7 @@ import { walletOf } from '@/lib/wallet';
 import { notifyOrder } from '@/bot/engine';
 import { autoAccept } from '@/lib/fulfillment';
 import { deliver } from '@/bot/transport';
+import { cardAvailable, cardCheckoutUrl, switchToCash } from '@/lib/paymob';
 import { GOVERNORATES } from '@/lib/eta';
 import { checkDistrict } from '@/lib/bosta';
 import { isBlocked } from '@/lib/blocklist';
@@ -51,7 +52,9 @@ export interface CheckoutForm {
   districtId?: string;
   address: string;
   landmark: string;
-  payment: 'cod' | 'instapay';
+  payment: 'cod' | 'instapay' | 'card';
+  /** Checkout opened with ?paytest=1: may use the card option while Paymob's test keys are in. */
+  tester?: boolean;
   promoCode: string;
   /** Required when not signed in: new password for a new phone, or the existing one. */
   password: string;
@@ -62,7 +65,7 @@ export interface CheckoutForm {
 }
 
 type Errors = Partial<Record<keyof CheckoutForm | 'cart', string>>;
-export type PlaceResult = { ok: true; id: number } | { ok: false; errors: Errors };
+export type PlaceResult = { ok: true; id: number; /** Card orders: Paymob's payment page (missing when it couldn't be opened; the order page can retry). */ payUrl?: string; card?: true } | { ok: false; errors: Errors };
 
 const passwordError = (s: Speaker, r: Awaited<ReturnType<typeof signIn>>) => (r === 'locked' ? s.t('err.locked') : s.t('err.wrongPw'));
 
@@ -88,6 +91,7 @@ export async function placeOrder(niche: string, cart: CartLine[], form: Checkout
     }
   }
   const guest = !me && !form.password;
+  if (form.payment === 'card' && !cardAvailable(Boolean(form.tester))) errors.payment = s.t('card.off');
   if (form.name.trim().length < 2) errors.name = s.t('err.name');
   if (!GOVERNORATES.includes(form.governorate)) errors.governorate = s.t('err.gov');
   if (form.area.trim().length < 2) errors.area = s.t('err.area');
@@ -106,6 +110,12 @@ export async function placeOrder(niche: string, cart: CartLine[], form: Checkout
   const dup = findDuplicate(today, { cart, customer: { ...details, phone: phone! } });
   if (dup) {
     if (guest) await rememberGuestOrder(dup.id);
+    // Back from the payment page and ordered again: pay the first order, or switch it to cash.
+    if (awaitsCard(dup)) {
+      if (form.payment === 'card') return { ok: true, id: dup.id, card: true, ...(await payUrlFor(dup.id)) };
+      const msgs = await switchToCash(dup.id);
+      if (msgs) await deliver(msgs);
+    }
     return { ok: true, id: dup.id };
   }
   if (today.length >= MAX_ORDERS_PER_PHONE_PER_DAY) return { ok: false, errors: { cart: s.t('err.daily') } };
@@ -132,11 +142,13 @@ export async function placeOrder(niche: string, cart: CartLine[], form: Checkout
     if (q.problems.some((p) => p.startsWith('item_unavailable') || p.startsWith('bundle_unavailable') || p.startsWith('choice_missing') || p.startsWith('low_stock'))) {
       return { ok: false, errors: { cart: s.t('err.unavailable') } };
     }
+    const card = form.payment === 'card' && q.total > 0;
     const order = await store().createOrder(draftOrder({
       niche,
-      status: cfg.risk.requireWhatsappConfirm ? 'awaiting_confirm' : 'confirmed',
+      status: card || cfg.risk.requireWhatsappConfirm ? 'awaiting_confirm' : 'confirmed',
       type: previous.length ? 'repeat' : 'new',
-      payment: form.payment === 'instapay' ? 'instapay' : 'cod',
+      payment: card ? 'card' : form.payment === 'instapay' ? 'instapay' : 'cod',
+      ...(card ? { card: { refs: {}, payments: [] } } : {}),
       customer: { ...details, phone: phone!, ...(districtId ? { districtId } : {}) },
       cart,
       quote: q,
@@ -149,8 +161,10 @@ export async function placeOrder(niche: string, cart: CartLine[], form: Checkout
     // Stores the owner fulfils (risk.autoAccept) accept and ship a clean order now; others ask the sellers.
     await deliver([...orderAlert(order, 'new'), ...(order.status !== 'confirmed' ? [] : cfg.risk.autoAccept ? await autoAccept(order.id) : notifyOrder(order, cat))]);
     if (guest) await rememberGuestOrder(order.id);
-    await reportPurchase(niche, order.id, q, { phone: phone!, name: details.name, governorate: details.governorate });
+    // A card order counts as a purchase when it's paid (app/api/paymob).
+    if (!card) await reportPurchase(niche, order.id, q, { phone: phone!, name: details.name, governorate: details.governorate });
     await afterOrder(niche, order.id, phone!, form.utm);
+    if (card) return { ok: true, id: order.id, card: true, ...(await payUrlFor(order.id)) };
     return { ok: true, id: order.id };
   }
   return { ok: false, errors: { cart: s.t('err.wallet') } };
@@ -224,6 +238,22 @@ export async function reportCartEvent(niche: string, kind: 'AddToCart' | 'Initia
   after(() => sendEvent(niche, cfg.brand.metaPixelId, event));
 }
 
+const payUrlFor = async (id: number) => { const payUrl = await cardCheckoutUrl(id); return payUrl ? { payUrl } : {}; };
+
+/** Order page: open a payment page for the customer's own unpaid card order. */
+export async function payByCard(niche: string, id: number): Promise<string | null> {
+  if (!allow(`pay:${await clientIp()}`, 20, 10 * 60_000) || !(await ownOrder(niche, id))) return null;
+  return cardCheckoutUrl(id);
+}
+
+/** Order page: the customer pays the courier in cash instead of by card. */
+export async function payCashInstead(niche: string, id: number): Promise<boolean> {
+  if (!(await ownOrder(niche, id))) return false;
+  const msgs = await switchToCash(id);
+  if (msgs) await deliver(msgs);
+  return Boolean(msgs);
+}
+
 async function ownOrder(niche: string, id: number) {
   const me = await currentCustomer();
   const o = await getOrder(niche, id);
@@ -233,7 +263,8 @@ async function ownOrder(niche: string, id: number) {
 
 export async function confirmOrder(niche: string, id: number) {
   if (!(await ownOrder(niche, id))) return false;
-  const o = await mutateOrder(id, (x) => applyStatus(x, ['awaiting_confirm'], 'confirmed'));
+  // A card order is confirmed by its payment only.
+  const o = await mutateOrder(id, (x) => x.payment !== 'card' && applyStatus(x, ['awaiting_confirm'], 'confirmed'));
   if (o) await deliver(getNiche(o.niche)?.risk.autoAccept ? await autoAccept(o.id) : notifyOrder(o, await catalog()));
   return Boolean(o);
 }

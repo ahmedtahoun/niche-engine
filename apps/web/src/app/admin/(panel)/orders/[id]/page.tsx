@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { catalog } from '@/lib/catalog';
 import { customers } from '@/lib/customer-stats';
 import { getNiche } from '@/lib/niches';
-import { orderById, utmLabel } from '@/lib/orders';
+import { orderById, utmLabel, awaitsCard, cardPaid } from '@/lib/orders';
 import { customerKey } from '@/lib/session';
 import { waLink } from '@/lib/site';
 import { store } from '@/lib/store';
@@ -38,7 +38,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const history = await store().listOrders({ phone: o.customer.phone, limit: 200 });
   const c = customers(history, customerKey)[0];
   const q = o.quote;
-  const toCollect = q.total - (q.depositRequired && o.payment === 'cod' ? q.deposit : 0);
+  const byCard = cardPaid(o);
+  const toCollect = Math.max(0, q.total - (q.depositRequired && o.payment === 'cod' ? q.deposit : 0) - byCard);
+  const unpaidCard = awaitsCard(o);
   const address = [o.customer.governorate, o.customer.area, o.customer.address].filter(Boolean).join('، ') + (o.customer.landmark ? ` (${o.customer.landmark})` : '');
   const brand = cfg?.brand.nameAr ?? '';
   const bostaOn = bostaEnabled(o.niche);
@@ -69,7 +71,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <ol className="steps-adm">{STEPS.map(([label, on]) => <li key={label} className={on.includes(o.status) ? 'on' : ''}>{label}</li>)}</ol>
             {!['delivered', 'refused', 'cancelled'].includes(o.status) && (
               <div className="next-step">
-                <span className="sub">{o.needsAttention?.startsWith('hold') ? 'Next: check it (see Needs attention), then Approve and ship, or cancel it.' : onBosta && ['accepted', 'picked'].includes(o.status) ? 'Next: nothing. Bosta moves it to With courier, then Delivered or Refused.' : NEXT[o.status]}</span>
+                <span className="sub">{unpaidCard ? 'Next: wait for the card payment; the order ships by itself when it arrives. If you confirm it now, the courier collects the total in cash.' : o.needsAttention?.startsWith('hold') ? 'Next: check it (see Needs attention), then Approve and ship, or cancel it.' : onBosta && ['accepted', 'picked'].includes(o.status) ? 'Next: nothing. Bosta moves it to With courier, then Delivered or Refused.' : NEXT[o.status]}</span>
                 <OrderActions o={o} />
               </div>
             )}
@@ -91,7 +93,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <div><dt>Shipping</dt><dd>{EGP(q.shipping)}</dd></div>
               <div className="grand"><dt>Total</dt><dd>{EGP(q.total)}</dd></div>
               {q.depositRequired && o.payment === 'cod' && <div><dt>Deposit (paid first)</dt><dd>{EGP(q.deposit)}</dd></div>}
-              <div><dt>{o.payment === 'cod' ? 'Courier collects' : 'Paid by InstaPay'}</dt><dd>{EGP(o.payment === 'cod' ? toCollect : q.total)}</dd></div>
+              {byCard > 0 && <div><dt>Paid by card</dt><dd>{EGP(byCard)}</dd></div>}
+              <div><dt>{o.payment === 'instapay' ? 'Paid by InstaPay' : awaitsCard(o) ? 'Waiting for card payment' : 'Courier collects'}</dt><dd>{EGP(o.payment === 'instapay' ? q.total : toCollect)}</dd></div>
             </dl>
           </section>
 
@@ -157,7 +160,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <section className="panel">
             <h2>Payment</h2>
             <dl className="facts-dl">
-              <div><dt>Method</dt><dd>{o.payment === 'cod' ? 'Cash on delivery' : 'InstaPay'}</dd></div>
+              <div><dt>Method</dt><dd>{o.payment === 'cod' ? 'Cash on delivery' : o.payment === 'card' ? 'Card (Paymob)' : 'InstaPay'}</dd></div>
+              {(o.card?.payments ?? []).map((p) => <div key={p.id}><dt>Paymob transaction</dt><dd>{p.id} · {EGP(p.amount)} · {p.label}</dd></div>)}
               <div><dt>Customer</dt><dd>{o.type === 'repeat' ? 'Repeat' : 'New'}</dd></div>
               <div><dt>Came from</dt><dd>{({ whatsapp: 'WhatsApp', phone: 'Phone call', instagram: 'Instagram', facebook: 'Facebook', other: 'Manual' } as Record<string, string>)[o.source ?? ''] ?? 'Website'}</dd></div>
               {o.utm && <div><dt>Campaign</dt><dd>{utmLabel(o.utm)}{o.utm.medium ? ` · ${o.utm.medium}` : ''}</dd></div>}

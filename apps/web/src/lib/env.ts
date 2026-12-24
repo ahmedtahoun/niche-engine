@@ -22,6 +22,9 @@ export function checkEnv(env: Record<string, string | undefined> = process.env):
   if (bostaKeys.length && (!has('BOSTA_WEBHOOK_SECRET') || env.BOSTA_WEBHOOK_SECRET!.length < 20)) errors.push('BOSTA_WEBHOOK_SECRET: set a random string of 20+ characters with a Bosta API key, so delivery updates are accepted');
   if (!bostaKeys.length) warnings.push('Bosta not configured: waybills use DEMO tracking numbers');
   if (process.env.TELEGRAM_BOT_TOKEN && !process.env.ADMIN_TELEGRAM_CHAT_IDS) warnings.push('ADMIN_TELEGRAM_CHAT_IDS not set: no team alerts on Telegram (send /myid to the bot to get your number)');
+  const paymob = ['PAYMOB_SECRET_KEY', 'PAYMOB_PUBLIC_KEY', 'PAYMOB_HMAC_SECRET', 'PAYMOB_CARD_INTEGRATION_ID'];
+  if (paymob.some(has) && !paymob.every(has)) warnings.push(`Card payments are off: missing ${paymob.filter((k) => !has(k)).join(', ')}`);
+  else if (has('PAYMOB_SECRET_KEY') && /_test_/.test(env.PAYMOB_SECRET_KEY!)) warnings.push('Paymob TEST keys: customers do not see card payment yet');
   if (!has('META_CAPI_TOKEN') && !has('META_CAPI_TOKENS')) warnings.push('META_CAPI_TOKEN not set: Meta gets events from the browser only (ad blockers hide some)');
   if (has('META_TEST_EVENT_CODE')) warnings.push('META_TEST_EVENT_CODE is set: purchases go to Test events, remove it for real traffic');
   return { errors, warnings };

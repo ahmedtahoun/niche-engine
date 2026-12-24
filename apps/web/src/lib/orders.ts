@@ -30,7 +30,9 @@ export interface Order {
   createdAt: string;
   deliveredAt?: string;
   type: 'new' | 'repeat';
-  payment: 'cod' | 'instapay';
+  payment: 'cod' | 'instapay' | 'card';
+  /** Card payments (Paymob): the payment pages opened (our reference → Paymob's order number) and the money received. */
+  card?: { refs: Record<string, string>; payments: { id: string; amount: number; label: string; at: string }[] };
   /** Delivery details as typed at checkout. */
   customer: { name: string; phone: string; governorate: string; area: string; address: string; landmark: string; /** Bosta district picked at checkout (area is its name). */ districtId?: string };
   cart: CartLine[];
@@ -67,6 +69,12 @@ export function cleanUtm(raw: unknown): Utm | null {
 export const utmLabel = (u?: Utm) => (u ? [u.source, u.campaign].filter(Boolean).join(' / ') : '');
 
 export type OrderDraft = Omit<Order, 'id' | 'createdAt' | 'items' | 'sellerState' | 'version'>;
+
+/** Money received by card on an order (EGP). */
+export const cardPaid = (o: Pick<Order, 'card'>) => (o.card?.payments ?? []).reduce((a, p) => a + p.amount, 0);
+/** A card order whose payment hasn't arrived yet: nothing ships until it does. */
+export const awaitsCard = (o: Pick<Order, 'payment' | 'status' | 'card' | 'quote'>) => o.payment === 'card' && o.status === 'awaiting_confirm' && cardPaid(o) < o.quote.total;
+export const PAYMENT_LABEL: Record<Order['payment'], string> = { cod: 'cash on delivery', instapay: 'InstaPay', card: 'card (Paymob)' };
 
 /** Adds the per-seller fields to a new order. */
 export function draftOrder(o: OrderDraft): Omit<Order, 'id' | 'createdAt' | 'version'> {

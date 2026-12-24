@@ -3,7 +3,7 @@
 // Pattern: change the order with mutateOrder() (safe against concurrent changes),
 // then do the side effects (wallet, refusals, messages) once the change is saved.
 // Side effects are safe to repeat: the database keeps one cashback/refund/refusal per order.
-import { orderAlert, type OrderEvent } from '../bot/alerts.ts';
+import { orderAlert, orderAlerts, type OrderEvent } from '../bot/alerts.ts';
 import { returnStock } from './stock.ts';
 import type { Outgoing } from '../bot/types.ts';
 import { deliver } from '../bot/transport.ts';
@@ -12,7 +12,7 @@ import { BostaError, FINAL_STATES, STATE_CODES, bostaEnabled, checkDistrict, cre
 import { origin } from './site.ts';
 import { catalog, type Catalog } from './catalog.ts';
 import { getNiche } from './niches.ts';
-import { applySellerPart, itemsOfSeller, mutateOrder, orderById, type Order, type OrderStatus, type Shipment } from './orders.ts';
+import { applySellerPart, cardPaid, itemsOfSeller, mutateOrder, orderById, type Order, type OrderStatus, type Shipment } from './orders.ts';
 import { store } from './store/index.ts';
 import { grantCashback, refundSpend } from './wallet.ts';
 import { rewardPassport } from './passport.ts';
@@ -22,16 +22,18 @@ const egp = (n: number) => `${Math.round(n).toLocaleString('en-US')} ج`;
 /**
  * Cash each courier collects. The customer's total is split across shipments in
  * proportion to each seller's goods; shipping and any rounding go on the largest
- * shipment, and a paid deposit comes off it. Instapay orders collect nothing.
+ * shipment, and a paid deposit comes off it. Instapay orders collect nothing; money
+ * already paid by card comes off (an unpaid card order shipped by hand is collected in cash).
  */
 export function codSplit(o: Order): Record<string, number> {
   const sellers = Object.keys(o.sellerState);
   if (o.payment === 'instapay') return Object.fromEntries(sellers.map((s) => [s, 0]));
   const goods = Object.fromEntries(sellers.map((s) => [s, itemsOfSeller(o, s).reduce((a, i) => a + i.unitPrice * i.qty, 0)]));
   const totalGoods = Object.values(goods).reduce((a, b) => a + b, 0) || 1;
-  const deposit = o.quote.depositRequired ? o.quote.deposit : 0;
-  const toCollect = Math.max(0, o.quote.total - deposit);
-  const goodsPart = toCollect - o.quote.shipping;
+  const deposit = o.quote.depositRequired && o.payment === 'cod' ? o.quote.deposit : 0;
+  const toCollect = Math.max(0, o.quote.total - deposit - cardPaid(o));
+  if (!toCollect) return Object.fromEntries(sellers.map((s) => [s, 0]));
+  const goodsPart = Math.max(0, toCollect - o.quote.shipping);
   const out: Record<string, number> = {};
   for (const s of sellers) out[s] = Math.floor((goodsPart * goods[s]) / totalGoods);
   const largest = sellers.reduce((a, b) => (goods[b] > goods[a] ? b : a));
@@ -108,7 +110,8 @@ export async function holdReason(o: Order, trusted = false): Promise<string | nu
     if (others.length) return `same phone has open order${others.length > 1 ? 's' : ''} ${others.map((x) => `#${x.id}`).join(', ')}: duplicate?`;
     if ((await store().refusalCount(o.customer.phone)) > 0) return 'this phone refused a delivery before';
     if (o.payment === 'instapay') return 'InstaPay: check the payment arrived';
-    if (o.quote.depositRequired) return `deposit ${Math.round(o.quote.deposit)} EGP: check it arrived`;
+    if (o.payment === 'card' && cardPaid(o) < o.quote.total) return 'card payment has not arrived';
+    if (o.payment === 'cod' && o.quote.depositRequired) return `deposit ${Math.round(o.quote.deposit)} EGP: check it arrived`;
   }
   if (bostaEnabled(o.niche) && (await checkDistrict(o.customer.governorate, o.customer.area, o.customer.districtId)) === 'pick') {
     return `pick the customer's Bosta area ("${o.customer.area}")`;
@@ -173,7 +176,10 @@ export async function afterMove(o: Order, to: OrderStatus, cat?: Catalog): Promi
   if (to === 'refused' || to === 'cancelled') { await refundSpend(o); await returnStock(o); }
   const c = cat ?? (await catalog());
   // The team chat hears about every step (delivered, refused, cancelled, with the courier…).
+  const refund = to === 'refused' || to === 'cancelled' ? cardPaid(o) : 0;
+  if (refund > 0) await mutateOrder(o.id, (x) => { x.needsAttention = `refund ${refund} EGP in Paymob: the customer paid by card (transaction ${x.card?.payments.map((p) => p.id).join(', ')})`; return true; });
   const out: Outgoing[] = ['picked', 'delivered', 'refused', 'cancelled', 'confirmed'].includes(to) ? orderAlert(o, to as OrderEvent) : [];
+  if (refund > 0) out.push(...orderAlerts(o.niche, [`💳 لازم ترجّع ${egp(refund)} للعميل من Paymob · طلب #${o.id} (كان مدفوع بالكارت)`]));
   // Coffee Passport: a delivery may complete the passport (Explorer credit, once per phone).
   if (to === 'delivered') out.push(...(await rewardPassport(o).catch(() => [])));
   for (const sid of Object.keys(o.sellerState)) {

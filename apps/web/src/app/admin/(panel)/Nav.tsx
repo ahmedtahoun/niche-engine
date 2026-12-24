@@ -9,6 +9,7 @@ export function Nav({ counts }: { counts: { orders: number; review: number; appl
   const items: [string, string, number?][] = [
     ['/admin', 'Overview'],
     ['/admin/orders', 'Orders', counts.orders],
+    ['/admin/money', 'Money'],
     ['/admin/carts', 'Abandoned carts', counts.carts],
     ['/admin/followups', 'Follow-ups', counts.follow],
     ['/admin/traffic', 'Traffic'],

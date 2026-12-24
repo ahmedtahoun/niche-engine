@@ -157,6 +157,10 @@ export function queueShipment(orderId: number, sellerId: string) {
     })
     .finally(() => queue.delete(p));
   queue.add(p);
+  // Cloudflare stops a request's leftover work once the reply is sent: without this, Bosta got the shipment but
+  // its number was never saved on the order.
+  const cf = (globalThis as unknown as Record<symbol, { ctx?: { waitUntil(p: Promise<unknown>): void } } | undefined>)[Symbol.for('__cloudflare-context__')];
+  cf?.ctx?.waitUntil(p);
 }
 
 export const settleShipments = async () => { while (queue.size) await Promise.all([...queue]); };
@@ -260,7 +264,7 @@ export async function syncOpenShipments(limit = 60): Promise<{ checked: number; 
     .slice(0, limit);
   let checked = 0, changed = 0;
   for (const { niche, s } of open) {
-    let view: { state: number; note: string };
+    let view: Awaited<ReturnType<typeof viewDelivery>>;
     try { view = await viewDelivery(niche, s.tracking); }
     catch (e) {
       // Deleted in Bosta's dashboard: the shipment is gone, the order stays (it can be shipped again).

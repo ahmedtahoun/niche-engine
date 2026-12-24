@@ -18,6 +18,9 @@ export interface Shipment {
   state?: number;
   note?: string;
   updatedAt?: string;
+  /** What Bosta charges for it, VAT included (a prepaid package is on top), and when it was created at Bosta. */
+  fee?: number;
+  madeAt?: string;
 }
 
 export const ORDER_SOURCES = ['web', 'whatsapp', 'phone', 'instagram', 'facebook', 'other'] as const;

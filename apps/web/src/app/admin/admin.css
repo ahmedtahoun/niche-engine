@@ -67,6 +67,22 @@
 .login input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--a-line); border-radius: 10px; }
 .empty { color: var(--a-muted); font-size: 13px; margin: 0; }
 
+/* Money */
+.kpi.good b { color: var(--a-ok); }
+.kpi.bad b { color: var(--a-bad); }
+.sumline { display: grid; gap: 0; margin: 0; }
+.sumline > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--a-line); }
+.sumline dt { font-size: 13.5px; }
+.sumline dt small { display: block; color: var(--a-muted); font-size: 12px; }
+.sumline dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.sumline > div.grand { border: 0; font-size: 17px; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.costform { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 12px; }
+.costform label { display: grid; gap: 4px; font-size: 12px; color: var(--a-muted); }
+.costform input, .costform select { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--a-line); border-radius: 8px; background: #fff; color: var(--a-ink); min-height: 34px; }
+.trk { display: flex; gap: 4px; }
+.trk input.cell { width: 104px; text-align: left; }
+
 /* Products CRM table */
 .tools { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .t.crm { min-width: 1080px; }

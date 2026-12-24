@@ -108,7 +108,7 @@ test('Cairo Roast: the Bonds seed SQL loads into real Postgres, re-runs keep sto
   // Price list (1 kg): Limu 1,200; box = Chrome 225 + Limu 300 + Brazil 325 at 250 g, minus 60.
   assert.equal(q.subtotal, 1200 + 225 + 300 + 325);
   assert.equal(q.bundleDiscount, 60);
-  // 1,990 of goods is over the 1,500 free-shipping line: the platform pays the shipping.
+  // 1,990 of goods is over the 1,450 free-shipping line: the platform pays the shipping.
   assert.equal(q.shipping, 0);
   assert.equal(q.shippingWaived, coffeeCfg.shippingEgp);
   assert.equal(q.total, 1990);

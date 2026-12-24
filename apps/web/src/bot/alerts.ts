@@ -57,7 +57,7 @@ export function orderAlert(o: Order, event: OrderEvent, by?: string): Outgoing[]
   return orderAlerts(o.niche, [[
     `🛒 طلب جديد #${o.id} · ${brand}`,
     ...o.items.map((i) => `• ${i.name} · ${i.variant} × ${i.qty}`),
-    `💰 ${egp(q.total)} · ${o.payment === 'cod' ? 'كاش عند الاستلام' : 'إنستاباي'}${q.shipping === 0 && (q.shippingWaived ?? 0) > 0 ? ' · شحن مجاني' : ''}${o.promoCode ? ` · كود ${o.promoCode}` : ''}`,
+    `💰 ${egp(q.total)} · ${o.payment === 'cod' ? 'كاش عند الاستلام' : o.payment === 'card' ? 'كارت (مستني الدفع، ماتشحنش لسه)' : 'إنستاباي'}${q.shipping === 0 && (q.shippingWaived ?? 0) > 0 ? ' · شحن مجاني' : ''}${o.promoCode ? ` · كود ${o.promoCode}` : ''}`,
     `👤 ${o.customer.name} · ${o.customer.phone} · ${o.customer.governorate}${o.type === 'repeat' ? ' · عميل راجع' : ' · عميل جديد'}`,
     from,
   ].join('\n') + link]);

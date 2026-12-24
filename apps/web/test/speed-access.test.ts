@@ -45,3 +45,10 @@ test('sold-out sizes and small text on a tint keep a readable colour', () => {
     assert.ok(rule?.includes('color: var(--primary-text)'), sel);
   }
 });
+
+test('the free delivery badge on the home page names the same amount the cart uses', () => {
+  const c = getNiche('coffee')!;
+  const x = c.freeShippingOverEgp!.toLocaleString('en-US');
+  const badge = JSON.stringify((c as unknown as { hero?: unknown }).hero ?? c);
+  assert.ok(badge.includes(`شحن مجاني من ${x} ج`) && badge.includes(`Free delivery from EGP ${x}`));
+});

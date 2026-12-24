@@ -113,7 +113,7 @@ export function OrderAlerts() {
               <Link href={`/admin/orders/${o.id}`} onClick={() => setToasts((t) => t.filter((x) => x.id !== o.id))}>
                 <b>🛒 New order #{o.id}</b>
                 <span>{o.brand} · {o.name}</span>
-                <span>{egp(o.total)} · {o.items} {o.items === 1 ? 'item' : 'items'} · {o.payment === 'cod' ? 'cash on delivery' : 'InstaPay'}</span>
+                <span>{egp(o.total)} · {o.items} {o.items === 1 ? 'item' : 'items'} · {o.payment === 'cod' ? 'cash on delivery' : o.payment === 'card' ? 'card' : 'InstaPay'}</span>
               </Link>
               <button type="button" aria-label="Dismiss" onClick={() => setToasts((t) => t.filter((x) => x.id !== o.id))}>×</button>
             </div>

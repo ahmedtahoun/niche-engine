@@ -4,6 +4,7 @@
 // lib/eta.ts, components/CheckoutForm.tsx); change them together.
 import type { NicheConfig } from '@niche-engine/core';
 import type { Lang } from './i18n.ts';
+import { cardAvailable } from './paymob.ts';
 
 export type PolicySection = { id?: string; h: string; items?: string[]; text?: string };
 export type Policy = { title: string; updated: string; lead: string; sections: PolicySection[] };
@@ -33,8 +34,8 @@ export function policy(kind: PolicyKind, cfg: NicheConfig, lang: Lang): Policy {
 }
 
 type V = { brand: string; fee: string; free: string; above: string; deposit: string; cash: number; days: number; wa: string; returns: string; shipping: string; privacy: string; terms: string };
-const UPDATED_AR = 'آخر تحديث: 19 نوفمبر 2026';
-const UPDATED_EN = 'Last updated: 19 November 2026';
+const UPDATED_AR = 'آخر تحديث: 24 ديسمبر 2026';
+const UPDATED_EN = 'Last updated: 24 December 2026';
 
 const AR: Record<PolicyKind, (v: V) => Policy> = {
   privacy: (v) => ({
@@ -58,6 +59,7 @@ const AR: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. مين بيشوف بياناتك', items: [
         '**شركة الشحن (بوسطة):** الاسم والرقم والعنوان عشان التوصيل.',
+        ...(cardAvailable() ? ['**شركة الدفع (Paymob):** لو دفعت بالكارت، الاسم والرقم والعنوان وقيمة الطلب. بيانات الكارت بتكتبها على صفحة Paymob ومش بتوصلنا.'] : []),
         '**المحمصة اللي بتجهّز طلبك:** تفاصيل الطلب اللي محتاجاها عشان تجهّزه.',
         '**ميتا (فيسبوك وإنستجرام):** عشان نقيس الإعلانات، بنبعت رقمك واسمك الأول ومحافظتك **بشكل مشفّر بس**، وبكسل ميتا موجود على الموقع.',
         '**مزوّدي الخدمة** اللي بيشغّلوا المتجر (الاستضافة وقاعدة البيانات والمساعد الآلي)، وبيستخدموها لحسابنا بس.',
@@ -89,12 +91,13 @@ const AR: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. الدفع', items: [
         '**كاش عند الاستلام** للمندوب، أو **إنستاباي / محفظة موبايل** بعد تأكيد الطلب.',
+        ...(cardAvailable() ? ['**فيزا / ماستركارد** وقت الطلب على صفحة Paymob الآمنة. بنبدأ نجهز الطلب لما الدفع يوصل.'] : []),
         `الطلبات فوق ${v.above}: بنطلب ${v.deposit} بس مقدمًا على إنستاباي (قد مصاريف الشحن)، وبيتخصم من الإجمالي، وبيرجعلك كامل لو الطلب اتأخر أو مش مطابق.`,
       ] },
       { h: '4. عند الاستلام', items: [
-        'افتح الشحنة وشوف الأكياس قبل ما تدفع، **من غير ما تفتح كيس القهوة نفسه**.',
-        'الكيس اللي يتفتح عند الاستلام ما ينفعش يترفض ويُدفع تمنه.',
+        'الشحنة بتتسلم مقفولة، والدفع قبل فتحها.',
         'القهوة بتوصل في أكياسها المقفولة من المحمصة.',
+        `لو كيس وصل ممزق أو ختمه مفتوح أو وصلك غير اللي طلبته، كلمنا خلال 48 ساعة على واتساب ${v.wa}.`,
       ] },
       { h: '5. لو مش هتكون موجود', text: `ابعتلنا على واتساب ${v.wa} قبلها ونرتّب ميعاد تاني. رفض استلام طلبين من غير سبب بيوقف الطلبات على رقمك، إلا بعد ما تتواصل معانا.` },
       { h: '6. الإلغاء والاسترجاع', text: `تقدر تلغي مجانًا قبل الشحن. وللاسترجاع والاستبدال راجع [سياسة الاسترجاع والاستبدال](${v.returns}).` },
@@ -151,6 +154,7 @@ const EN: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. Who sees your data', items: [
         '**The courier (Bosta):** your name, number and address, to deliver.',
+        ...(cardAvailable() ? ['**The payment company (Paymob):** if you pay by card, your name, number, address and the order total. You type your card details on Paymob’s page; they never reach us.'] : []),
         '**The roaster preparing your order:** the order details it needs to prepare it.',
         '**Meta (Facebook and Instagram):** to measure ads, we send your phone, first name and governorate **in hashed form only**, and the Meta Pixel runs on the site.',
         '**Service providers** that run the store (hosting, database, the AI assistant), only on our behalf.',
@@ -182,12 +186,13 @@ const EN: Record<PolicyKind, (v: V) => Policy> = {
       ] },
       { h: '3. Payment', items: [
         '**Cash on delivery** to the courier, or **InstaPay / mobile wallet** after the order is confirmed.',
+        ...(cardAvailable() ? ['**Visa / Mastercard** when you order, on Paymob’s secure page. We start preparing the order when the payment arrives.'] : []),
         `Orders over ${v.above}: we ask for ${v.deposit} only in advance by InstaPay (the size of the delivery fee); it comes off the total and is refunded in full if the order is late or not as ordered.`,
       ] },
       { h: '4. On delivery', items: [
-        'Open the parcel and check the bags before you pay, **without opening a coffee bag**.',
-        'A bag opened at delivery can’t be refused and must be paid for.',
+        'The parcel is handed over closed, and you pay before opening it.',
         'Coffee arrives in its sealed bags from the roaster.',
+        `If a bag arrives torn or unsealed, or isn’t what you ordered, message us on WhatsApp ${v.wa} within 48 hours.`,
       ] },
       { h: '5. If you won’t be there', text: `Message us on WhatsApp ${v.wa} beforehand and we’ll arrange another time. Refusing two deliveries without a reason stops orders on your number until you contact us.` },
       { h: '6. Cancelling and returns', text: `You can cancel free of charge before your order ships. For returns and exchanges, see our [returns policy](${v.returns}).` },

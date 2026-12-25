@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { bostaEnabled, trackingLink } from '@/lib/bosta';
 import { catalog } from '@/lib/catalog';
-import { COSTS_KEY, moneyReport, parseCosts } from '@/lib/money-report';
+import { COSTS_KEY, moneyReport, parseCosts, stockReport } from '@/lib/money-report';
 import { allNiches } from '@/lib/niches';
 import { store } from '@/lib/store';
 import { addCost, pullBostaCharges, removeCost, saveTracking } from '../../actions';
@@ -23,6 +23,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   const costs = parseCosts(raw);
   const r = moneyReport(orders, cat.products, costs, since);
   const d = r.done;
+  const st = stockReport(cat.products.filter((p) => p.niche === niche));
   const shipping = d.fees + d.share;
   const url = (n: string, p: string) => `/admin/money?niche=${n}&days=${p}`;
 
@@ -73,6 +74,32 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
           </dl>
         </section>
       </div>
+
+      <section className="panel">
+        <h2>Stock you hold now</h2>
+        {st.rows.length ? <>
+          <div className="kpis">
+            <div className="kpi"><small>Paid for it</small><b>{EGP(st.cost)}</b><span>{plural(st.units, 'bag')}, at buying price</span></div>
+            <div className="kpi"><small>Sells for</small><b>{EGP(st.sale)}</b><span>at today’s prices</span></div>
+            <div className="kpi good"><small>Profit when it sells</small><b>{signed(st.profit)}</b><span>before delivery and ads</span></div>
+          </div>
+          {st.unpriced.units > 0 && <p className="warn-t">{plural(st.unpriced.units, 'bag')} (selling for {EGP(st.unpriced.sale)}) have no buying price, so they are missing from “Paid for it” and from the profit. Add the price on the product’s page.</p>}
+          <div className="tbl"><table className="t">
+            <thead><tr><th>Product</th><th className="r">Bags</th><th className="r">Buy</th><th className="r">Sell</th><th className="r">Paid for it</th><th className="r">Sells for</th><th className="r">Profit</th></tr></thead>
+            <tbody>{st.rows.map((x) => (
+              <tr key={`${x.product.id}·${x.option}`}>
+                <td><Link href={`/admin/products/${x.product.id}`}>{x.product.en?.name ?? x.product.nameAr}</Link> <small className="sub2 ar">{x.option}</small></td>
+                <td className="r">{x.units}</td>
+                <td className="r">{x.cost === null ? <span className="warn-t">no price</span> : EGP(x.cost)}</td>
+                <td className="r">{EGP(x.price)}</td>
+                <td className="r">{x.cost === null ? '—' : EGP(x.cost * x.units)}</td>
+                <td className="r">{EGP(x.price * x.units)}</td>
+                <td className="r"><b>{x.profit === null ? '—' : signed(x.profit)}</b></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        </> : <p className="empty">No stock counted.</p>}
+      </section>
 
       <section className="panel">
         <h2>Order by order</h2>

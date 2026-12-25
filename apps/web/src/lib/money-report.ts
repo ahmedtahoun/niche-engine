@@ -3,7 +3,7 @@
 import { codSplit } from './fulfillment.ts';
 import type { Order } from './orders.ts';
 import { variantOf } from './product-stats.ts';
-import type { Product } from './types.ts';
+import { countedStock, type Product } from './types.ts';
 
 /**
  * A cost that isn't on any single order. A Bosta package is prepaid: its price is shared out over the
@@ -72,6 +72,24 @@ export function moneyRow(o: Order, products: Map<string, Product>, costs: Cost[]
     order: o, group, sales, goods, fee, share, net: sales - (goods ?? 0) - (fee ?? 0) - share,
     partial: goods === null || (fee === null && (group === 'done' || ships.length > 0)),
     ...(ships[0] ? { tracking: ships[0].tracking } : {}), bosta, direct: Math.max(0, sales - bosta),
+  };
+}
+
+export interface StockRow { product: Product; option: string; units: number; cost: number | null; price: number; profit: number | null }
+
+/**
+ * What the counted stock is worth. Profit is at today's prices, before delivery and ads, and only over
+ * goods with a buying price: the others are counted in `unpriced`, never guessed.
+ */
+export function stockReport(products: Product[]) {
+  const rows: StockRow[] = products.flatMap((p) => p.variants.map((v) => {
+    const units = Math.max(0, countedStock(v)), cost = p.cost?.[v.label] ?? null, price = v.price ?? p.price;
+    return { product: p, option: v.label, units, cost, price, profit: cost === null ? null : (price - cost) * units };
+  })).filter((r) => r.units > 0).sort((a, b) => b.price * b.units - a.price * a.units);
+  const sum = (f: (r: StockRow) => number) => rows.reduce((n, r) => n + f(r), 0);
+  return {
+    rows, units: sum((r) => r.units), cost: sum((r) => (r.cost ?? 0) * r.units), sale: sum((r) => r.price * r.units), profit: sum((r) => r.profit ?? 0),
+    unpriced: { units: sum((r) => (r.cost === null ? r.units : 0)), sale: sum((r) => (r.cost === null ? r.price * r.units : 0)) },
   };
 }
 

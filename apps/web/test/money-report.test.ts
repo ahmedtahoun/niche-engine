@@ -7,7 +7,7 @@ import { freshStore, makeOrder } from './helpers.ts';
 import { matchDeliveries, pullFromBosta, setTracking } from '../src/lib/bosta-link.ts';
 import type { DeliveryView } from '../src/lib/bosta.ts';
 import { queueShipment } from '../src/lib/fulfillment.ts';
-import { moneyReport, packageShare, parseCosts, type Cost } from '../src/lib/money-report.ts';
+import { moneyReport, packageShare, parseCosts, stockReport, type Cost } from '../src/lib/money-report.ts';
 import { orderById, type Order } from '../src/lib/orders.ts';
 import type { Product } from '../src/lib/types.ts';
 
@@ -54,6 +54,17 @@ test('unknown charges and buying prices are flagged, not hidden', () => {
   const r = moneyReport([order(), order({ tracking: '44444444', fee: 10, items: [{ sellerId: 'bonds', productId: 'new', name: 'x', variant: '250', qty: 1, unitPrice: 450 }] })], [PRODUCT], []);
   assert.deepEqual(r.unknown, { fee: 1, goods: 1 });
   assert.ok(r.rows.every((x) => x.partial));
+});
+
+test('stock: worth at buying and selling price; goods without a buying price are set apart', () => {
+  const p = (o: object) => ({ price: 400, ...o }) as unknown as Product;
+  const s = stockReport([
+    p({ id: 'a', variants: [{ label: '250', stock: 7 }, { label: '1k', stock: 999, counted: 0, price: 1480 }], cost: { 250: 171, '1k': 685 } }),
+    p({ id: 'b', variants: [{ label: '250', stock: 999, counted: 2, price: 500 }] }),
+  ]);
+  assert.deepEqual([s.units, s.cost, s.sale, s.profit], [9, 1197, 3800, 1603]);
+  assert.deepEqual(s.unpriced, { units: 2, sale: 1000 });
+  assert.equal(s.rows.length, 2);
 });
 
 const dv = (o: Partial<DeliveryView>): DeliveryView => ({ deliveryId: 'x', tracking: String(80000000 + n++), reference: '', phone: '01012345678', cod: 500, state: 45, note: '', madeAt: '2026-12-11T10:00:00.000Z', ...o });

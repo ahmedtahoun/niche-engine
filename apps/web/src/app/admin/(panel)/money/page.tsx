@@ -4,7 +4,7 @@ import { catalog } from '@/lib/catalog';
 import { COSTS_KEY, moneyReport, parseCosts, stockReport } from '@/lib/money-report';
 import { allNiches } from '@/lib/niches';
 import { store } from '@/lib/store';
-import { addCost, pullBostaCharges, removeCost, saveTracking } from '../../actions';
+import { addCost, pullBostaCharges, removeCost, saveTracking, stopCost } from '../../actions';
 import { EGP, Pill, STATUS, pickNiche, plural } from '../shared';
 
 export const metadata = { title: 'Money' };
@@ -131,8 +131,8 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         {costs.length ? <div className="tbl"><table className="t">
           <thead><tr><th>Date</th><th>What</th><th className="r">Amount</th><th></th></tr></thead>
           <tbody>{[...costs].sort((a, b) => b.date.localeCompare(a.date)).map((c) => (
-            <tr key={c.id}><td>{day(c.date)}</td><td>{c.label}{c.kind === 'package' && <small className="sub2">{plural(c.orders ?? 0, 'order')} · {EGP(c.amount / (c.orders || 1))} each{c.until ? ` · until ${day(c.until)}` : ''}</small>}</td>
-              <td className="r">{EGP(c.amount)}</td><td className="r"><form action={removeCost.bind(null, niche, c.id)}><button className="mini danger">Remove</button></form></td></tr>
+            <tr key={c.id}><td>{day(c.date)}</td><td>{c.label}{c.kind === 'package' && <small className="sub2">{plural(c.orders ?? 0, 'order')} · {EGP(c.amount / (c.orders || 1))} each{c.until ? ` · until ${day(c.until)}` : ''}</small>}{c.monthly && <small className="sub2">{c.until ? `was monthly, stopped ${day(c.until)}` : 'every month'}</small>}</td>
+              <td className="r">{EGP(c.amount)}</td><td className="r">{c.monthly && !c.until && <form action={stopCost.bind(null, niche, c.id)} style={{ display: 'inline-block', marginInlineEnd: 6 }}><button className="mini">Stop</button></form>}<form style={{ display: 'inline-block' }} action={removeCost.bind(null, niche, c.id)}><button className="mini danger">Remove</button></form></td></tr>
           ))}</tbody>
         </table></div> : <p className="empty">Nothing added yet.</p>}
         <div className="two-col">
@@ -149,6 +149,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             <label>Date<input type="date" name="date" required /></label>
             <label>What<input name="label" placeholder="Ads, pickup, bags…" required maxLength={80} /></label>
             <label>Amount, EGP<input type="number" name="amount" min="1" step="0.01" required style={{ width: 90 }} /></label>
+            <label className="chk"><input type="checkbox" name="monthly" value="1" />Every month</label>
             <button className="mini pri">Add cost</button>
           </form>
         </div>

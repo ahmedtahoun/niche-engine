@@ -174,12 +174,23 @@ export async function addCost(niche: string, form: FormData) {
   const c: Cost = {
     id: crypto.randomUUID(), date, kind, amount: Math.round(amount * 100) / 100,
     label: String(form.get('label') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || (kind === 'package' ? 'Bosta package' : 'Other cost'),
+    ...(kind === 'other' && form.get('monthly') ? { monthly: true } : {}),
     ...(kind === 'package' ? { orders, ...(isDay(until) && until >= date ? { until } : {}) } : {}),
   };
   const list = parseCosts(await store().getKv(COSTS_KEY(niche)));
   await store().setKv(COSTS_KEY(niche), JSON.stringify([...list, c].slice(-500)));
   done();
   redirect(moneyUrl(niche, 'Cost added.'));
+}
+
+/** Stops a monthly cost from today on; the months already paid stay counted. */
+export async function stopCost(niche: string, id: string) {
+  await guard();
+  const today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
+  const list = parseCosts(await store().getKv(COSTS_KEY(niche)));
+  await store().setKv(COSTS_KEY(niche), JSON.stringify(list.map((c) => (c.id === id && c.monthly ? { ...c, until: today } : c))));
+  done();
+  redirect(moneyUrl(niche, 'Stopped. The months already paid stay counted.'));
 }
 
 export async function removeCost(niche: string, id: string) {

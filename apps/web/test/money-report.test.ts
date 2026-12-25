@@ -7,7 +7,7 @@ import { freshStore, makeOrder } from './helpers.ts';
 import { matchDeliveries, pullFromBosta, setTracking } from '../src/lib/bosta-link.ts';
 import type { DeliveryView } from '../src/lib/bosta.ts';
 import { queueShipment } from '../src/lib/fulfillment.ts';
-import { moneyReport, packageShare, parseCosts, stockReport, type Cost } from '../src/lib/money-report.ts';
+import { moneyReport, packageShare, parseCosts, stockReport, timesPaid, type Cost } from '../src/lib/money-report.ts';
 import { orderById, type Order } from '../src/lib/orders.ts';
 import type { Product } from '../src/lib/types.ts';
 
@@ -48,6 +48,18 @@ test('net profit: sales minus coffee, Bosta, package, returns and other costs', 
   assert.deepEqual([r.done.bosta, r.done.direct], [500, 500]);
   assert.equal(r.open.toCollect, 500);
   assert.deepEqual(r.unknown, { fee: 0, goods: 0 });
+});
+
+test('a monthly cost counts once a month until it is stopped', () => {
+  const pay: Cost = { id: 'm', date: '2026-12-25', kind: 'other', label: 'Salary', amount: 1000, monthly: true };
+  assert.equal(timesPaid(pay, '', '2026-12-24'), 0);
+  assert.equal(timesPaid(pay, '', '2027-01-24'), 1);
+  assert.equal(timesPaid(pay, '', '2027-02-25'), 3);
+  assert.equal(timesPaid(pay, '2027-01-26', '2027-02-25'), 1);
+  assert.equal(timesPaid({ ...pay, until: '2027-01-30' }, '', '2027-06-01'), 2);
+  assert.equal(timesPaid({ ...pay, date: '2027-01-31' }, '', '2027-02-28'), 2, 'short month');
+  assert.equal(timesPaid({ ...pay, monthly: undefined }, '', '2027-06-01'), 1);
+  assert.equal(moneyReport([], [], [pay], '', new Date('2027-02-26T10:00:00Z')).done.net, -3000);
 });
 
 test('unknown charges and buying prices are flagged, not hidden', () => {

@@ -8,9 +8,10 @@ import { countedStock, type Product } from './types.ts';
 /**
  * A cost that isn't on any single order. A Bosta package is prepaid: its price is shared out over the
  * shipments it covers (price ÷ orders, from `date` until `until` or the next package). The rest (pickups,
- * ads, bags…) comes off the total of the period its date falls in.
+ * ads, bags…) comes off the total of the period its date falls in. A `monthly` one (a salary) counts on its
+ * date and again on that day of every month, up to `until` when it has one.
  */
-export interface Cost { id: string; date: string; kind: 'package' | 'other'; label: string; amount: number; orders?: number; until?: string }
+export interface Cost { id: string; date: string; kind: 'package' | 'other'; label: string; amount: number; orders?: number; until?: string; monthly?: boolean }
 
 export const COSTS_KEY = (niche: string) => `money:costs:${niche}`;
 
@@ -19,6 +20,19 @@ export function parseCosts(raw: string | null): Cost[] {
 }
 
 const cairoDay = (iso: string) => new Date(Date.parse(iso) + 2 * 36e5).toISOString().slice(0, 10);
+
+/** How many times a cost was paid from day `from` up to today (days as YYYY-MM-DD). The 31st falls on a short month's last day. */
+export function timesPaid(c: Cost, from: string, today: string): number {
+  if (!c.monthly) return c.date >= from ? 1 : 0;
+  const [y, m, d] = c.date.split('-').map(Number);
+  const end = c.until && c.until < today ? c.until : today;
+  for (let k = 0, n = 0; ; k++) {
+    const last = new Date(Date.UTC(y, m + k, 0)).getUTCDate();
+    const day = new Date(Date.UTC(y, m - 1 + k, Math.min(d, last))).toISOString().slice(0, 10);
+    if (day > end) return n;
+    if (day >= from) n++;
+  }
+}
 
 /** A shipment's part of the prepaid package it went out on. */
 export function packageShare(costs: Cost[], shippedAt: string): number {
@@ -105,7 +119,7 @@ export interface MoneyReport {
 }
 
 /** The report for orders placed from `since` on ('' = all time). */
-export function moneyReport(orders: Order[], productList: Product[], costs: Cost[], since = ''): MoneyReport {
+export function moneyReport(orders: Order[], productList: Product[], costs: Cost[], since = '', now = new Date()): MoneyReport {
   const products = new Map(productList.map((p) => [p.id, p]));
   const rows = orders.filter((o) => o.createdAt >= since).map((o) => moneyRow(o, products, costs))
     // A cancelled order that never shipped cost nothing: leave it out.
@@ -115,7 +129,7 @@ export function moneyReport(orders: Order[], productList: Product[], costs: Cost
   const known = done.filter((r) => r.fee !== null);
   const perShipment = known.length ? sum(known, (r) => r.fee! + r.share) / known.length : null;
   const lostShipping = sum(lost, (r) => (r.fee ?? 0) + r.share);
-  const other = costs.filter((c) => c.kind === 'other' && c.date >= since.slice(0, 10)).reduce((n, c) => n + c.amount, 0);
+  const other = costs.filter((c) => c.kind === 'other').reduce((n, c) => n + c.amount * timesPaid(c, since.slice(0, 10), cairoDay(now.toISOString())), 0);
   return {
     rows,
     done: {

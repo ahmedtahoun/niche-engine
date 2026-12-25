@@ -19,6 +19,14 @@ export function seoTitle(cfg: NicheConfig, p: Product, s: Speaker): string {
   return t ? ((s.en && t.en) || t.ar).replace('{name}', s.product(p)) : s.product(p);
 }
 
+/** Page description in search results. English is built from the tasting notes and sizes; Arabic is the product's own text. */
+export function seoDescription(cfg: NicheConfig, p: Product, s: Speaker): string {
+  if (!s.en || !cfg.categories.find((c) => c.id === p.category)?.seoTitle) return s.lead(p);
+  const notes = p.profile?.notesEn?.slice(0, 3).map((n) => n.toLowerCase()).join(', ');
+  const sizes = p.variants.map((v) => v.labelEn ?? v.label).join(' and ');
+  return `Buy ${s.product(p)} coffee beans online in Egypt${notes ? `: ${notes}` : ''}. Whole beans in ${sizes}, cash on delivery in every governorate.`;
+}
+
 const absolute = (cfg: NicheConfig, src: string) => (src.startsWith('http') ? src : `${origin(cfg)}${src}`);
 const stockOf = (ok: boolean) => (ok ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock');
 

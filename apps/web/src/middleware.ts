@@ -30,7 +30,10 @@ export function middleware(req: NextRequest) {
     if (route.dropQuery) url.search = '';
     res = NextResponse.rewrite(url, { request: { headers } });
   }
-  if (lang) res.cookies.set('lang', lang, { path: '/', maxAge: 31536000, sameSite: 'lax' });
+  // Only opening a page saves the language: English pages link to ?lang=en, and their background fetches
+  // must not switch a visitor who just pressed ع back to English.
+  const dest = req.headers.get('sec-fetch-dest');
+  if (lang && (!dest || dest === 'document')) res.cookies.set('lang', lang, { path: '/', maxAge: 31536000, sameSite: 'lax' });
   return res;
 }
 

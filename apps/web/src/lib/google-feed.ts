@@ -35,7 +35,7 @@ export function googleFeed(cfg: NicheConfig, cat: Catalog, s: Speaker): string |
     const ld = productJsonLd({ cfg, p, s, seller: cat.sellerOf(p) }) as { hasVariant?: LdProduct[] };
     const c = cfg.categories.find((y) => y.id === p.category);
     const description = [s.lead(p), ...Object.entries(s.attrs(p)).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('\n');
-    return (ld.hasVariant ?? []).map((v) => item(cfg, v, { group: p.slug, title: `${seoTitle(cfg, p, s)} · ${v.size}`, type: c && ((s.en && c.labelEn) || c.labelAr), description }));
+    return (ld.hasVariant ?? []).map((v) => item(cfg, v, { group: p.slug, title: `${seoTitle(cfg, p, s).replace(/ in Egypt$/, '')} · ${v.size}`, type: c && ((s.en && c.labelEn) || c.labelAr), description }));
   }).filter(Boolean);
   if (!products.length) return null;
   const boxes = cfg.bundles.flatMap((b) => {

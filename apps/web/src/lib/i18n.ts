@@ -449,6 +449,15 @@ const GOV_EN: Record<string, string> = {
   'المنيا': 'Minya', 'أسيوط': 'Asyut', 'سوهاج': 'Sohag', 'قنا': 'Qena', 'الأقصر': 'Luxor', 'أسوان': 'Aswan', 'البحر الأحمر': 'Red Sea', 'مطروح': 'Matrouh',
 };
 
+/** Pages search engines never see: their links need no language in the address (the cookie has it). */
+const PRIVATE_PATH = /^\/(cart|checkout|account|order|passport)(\/|\?|#|$)/;
+/** Adds ?lang=en to a store link, so English pages link to English pages (for search engines, shared links and visitors without the cookie). */
+function withEnglish(href: string): string {
+  const [rest, hash] = href.split('#');
+  if (/[?&]lang=/.test(rest)) return href;
+  return `${rest}${rest.includes('?') ? '&' : '?'}lang=en${hash === undefined ? '' : `#${hash}`}`;
+}
+
 /** Everything a page needs to speak one language. */
 /** base: '' on the store's own domain, '/coffee' on localhost; href() builds the store's links with it. */
 export function speak(lang: Lang, voice: Voice = 'm', base = '') {
@@ -465,7 +474,10 @@ export function speak(lang: Lang, voice: Voice = 'm', base = '') {
   const weekday = (d: Date | string) => new Intl.DateTimeFormat(en ? 'en-GB' : 'ar-EG', { weekday: 'long', timeZone: 'Africa/Cairo' }).format(new Date(d));
   return {
     lang, en, t, egp, date, weekday,
-    base, href: (path = '/') => (path === '/' ? base || '/' : `${base}${path}`),
+    base, href: (path = '/') => {
+      const full = path === '/' ? base || '/' : `${base}${path}`;
+      return en && !PRIVATE_PATH.test(path) ? withEnglish(full) : full;
+    },
     dir: (en ? 'ltr' : 'rtl') as 'ltr' | 'rtl',
     gov: (g: string) => (en ? GOV_EN[g] ?? g : g),
     // content: English when the record has it, Arabic otherwise

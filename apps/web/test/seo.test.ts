@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshStore } from './helpers.ts';
 import { brewGuides, guidesAbout, guidesFor } from '../src/lib/guides.ts';
+import { speak } from '../src/lib/i18n.ts';
+import { seoEn } from '../src/lib/seo-en.ts';
+import { pageMeta } from '../src/lib/site.ts';
 import { getNiche } from '../src/lib/niches.ts';
 import { indexNowKey, publicUrls, revision, submitAllOnNewRevision, submitIndexNow, verificationFor } from '../src/lib/seo.ts';
 
@@ -70,9 +73,9 @@ test('public URLs for IndexNow: home, products, box, guides, in Arabic and Engli
   assert.ok(!urls.some((u) => /\/(cart|checkout|admin|order)/.test(u)));
 });
 
-test('guides: 17 complete answer pages, both languages, unique slugs, FAQ on each', () => {
+test('guides: 21 complete answer pages, both languages, unique slugs, FAQ on each', () => {
   const g = guidesFor('coffee');
-  assert.equal(g.length, 17);
+  assert.equal(g.length, 21);
   assert.equal(new Set(g.map((x) => x.slug)).size, g.length);
   for (const x of g) {
     for (const t of [x.title, x.description, x.short, ...x.sections.flatMap((s) => [s.h, s.p]), ...x.faq.flatMap((f) => [f.q, f.a])]) {
@@ -121,4 +124,30 @@ test('no supplier name on the store: product addresses, seller name and texts; o
   assert.ok(isHouseSeller(seller, coffee));
   const text = JSON.stringify([coffee, seller, cat.productsOf('coffee').map((p) => [p.slug, p.nameAr, p.leadAr, p.en, p.faq, p.images])]);
   assert.ok(!/bonds|بوندز/i.test(text.replace(/"bonds-[a-z-]+"/g, '').replace(/"id":"bonds"/g, '').replace(/"sellerId":"bonds"/g, '')), 'a store text names the supplier');
+});
+
+test('English search text: every guide and info page has its own title and description, at a length Google shows', () => {
+  const paths = ['/guide', '/about', '/notes', '/shipping', '/returns', '/privacy', '/terms', '/sell', ...guidesFor('coffee').map((g) => `/guide/${g.slug}`)];
+  const texts = paths.map((p) => { const x = seoEn('coffee', p); assert.ok(x, `${p} has no English search text`); return { p, ...x }; });
+  for (const x of texts) {
+    assert.ok(x.title.length <= 52, `${x.p}: title ${x.title.length}`);
+    assert.ok(x.description.length >= 90 && x.description.length <= 160, `${x.p}: description ${x.description.length}`);
+  }
+  assert.equal(new Set(texts.map((x) => x.title)).size, texts.length, 'no two titles are the same');
+  const o = { title: 'عنوان', description: 'وصف' };
+  assert.equal(pageMeta(coffee, 'en', '/guide/cold-brew', o).title, seoEn('coffee', '/guide/cold-brew')!.title);
+  assert.equal(pageMeta(coffee, 'ar', '/guide/cold-brew', o).title, 'عنوان', 'Arabic pages keep their own title');
+});
+
+test('links: English pages link to English pages; Arabic and private pages stay as they are', () => {
+  const en = speak('en'), ar = speak('ar');
+  assert.equal(en.href(), '/?lang=en');
+  assert.equal(en.href('/p/chrome'), '/p/chrome?lang=en');
+  assert.equal(en.href('/search?cat=blends'), '/search?cat=blends&lang=en');
+  assert.equal(en.href('/shipping#fees'), '/shipping?lang=en#fees');
+  assert.equal(en.href('/p/chrome?lang=en'), '/p/chrome?lang=en');
+  assert.equal(speak('en', 'm', '/coffee').href(), '/coffee?lang=en');
+  for (const p of ['/cart', '/checkout?promo=X', '/account', '/order/1025?pay=retry', '/passport/abc']) assert.equal(en.href(p), p);
+  assert.equal(ar.href('/p/chrome'), '/p/chrome');
+  assert.equal(ar.href(), '/');
 });

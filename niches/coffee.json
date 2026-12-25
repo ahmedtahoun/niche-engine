@@ -32,11 +32,11 @@
     "ogImage": "/brands/coffee/og.png",
     "description": {
       "ar": "محمصة القاهرة متجر قهوة مختصة أونلاين في مصر: حبوب قهوة مختصة مختارة، بلندات وقهوة أحادية المصدر بوزن 250 جم و1 كجم، والدفع عند الاستلام مع توصيل لكل مصر.",
-      "en": "Cairo Roast is an online specialty coffee store in Egypt: selected whole-bean specialty coffee, blends and single origins in 250 g and 1 kg, with cash on delivery across Egypt."
+      "en": "Cairo Roast sells specialty coffee beans online in Egypt: blends and single origins in 250 g and 1 kg, with cash on delivery in Cairo and every governorate."
     },
     "homeTitle": {
       "ar": "محمصة القاهرة: قهوة مختصة أونلاين في مصر",
-      "en": "Cairo Roast: specialty coffee beans online in Egypt"
+      "en": "Coffee Beans in Egypt: Specialty Coffee Online | Cairo Roast"
     },
     "pickSeal": {
       "ar": "اختيار محمصة القاهرة",
@@ -49,12 +49,12 @@
     {
       "id": "blends",
       "labelAr": "بلندات",
-      "labelEn": "Blends", "seoTitle": { "ar": "{name}: حبوب بن مختص", "en": "{name}: specialty coffee beans" }
+      "labelEn": "Blends", "seoTitle": { "ar": "{name}: حبوب بن مختص", "en": "{name} Coffee Beans in Egypt" }
     },
     {
       "id": "single-origin",
       "labelAr": "أحادية المصدر",
-      "labelEn": "Single origin", "seoTitle": { "ar": "قهوة {name}: حبوب أحادية المصدر", "en": "{name}: single-origin coffee beans" }
+      "labelEn": "Single origin", "seoTitle": { "ar": "قهوة {name}: حبوب أحادية المصدر", "en": "{name} Coffee Beans in Egypt" }
     }
   ],
   "attributes": {

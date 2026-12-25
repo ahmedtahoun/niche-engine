@@ -4,6 +4,7 @@
 import type { Metadata } from 'next';
 import type { NicheConfig } from '@niche-engine/core';
 import type { Lang } from './i18n.ts';
+import { seoEn } from './seo-en.ts';
 
 /** NICHE_DOMAINS="cairoroast.com=coffee,www.cairoroast.com=coffee" → host → niche id. */
 export function domainMap(): Record<string, string> {
@@ -27,9 +28,10 @@ export function siteUrl(cfg: NicheConfig, path = '/', lang: Lang = 'ar') {
   return `${base}${p}${lang === 'en' ? `${p.includes('?') ? '&' : '?'}lang=en` : ''}`;
 }
 
-/** Canonical + Arabic/English alternates + social card for a page. */
+/** Canonical + Arabic/English alternates + social card for a page. English pages use the search text in seo-en.ts when there is one. */
 export function pageMeta(cfg: NicheConfig, lang: Lang, path: string, o: { title?: string; description?: string; image?: string; type?: 'website' | 'article' } = {}): Metadata {
   const url = siteUrl(cfg, path, lang);
+  if (lang === 'en') o = { ...o, ...seoEn(cfg.id, path) };
   const image = o.image ?? cfg.brand.ogImage;
   return {
     ...(o.title ? { title: o.title } : {}),

@@ -408,6 +408,96 @@ const COFFEE: Guide[] = [
     related: { category: 'single-origin' },
     updated: '2026-12-23',
   },
+  {
+    slug: 'egyptian-coffee',
+    emoji: '🇪🇬',
+    title: { ar: 'القهوة المصري: سادة ولا مظبوط ولا زيادة؟', en: 'Egyptian coffee: how to order it and make it at home' },
+    description: { ar: 'يعني إيه سادة وعالريحة ومظبوط وزيادة، والفرق بين القهوة المصري والتركي، وإزاي تعملها في البيت.', en: 'What Egyptian coffee is, how it compares with Turkish coffee, what sada, mazboot and ziyada mean, and how to make it at home.' },
+    short: {
+      ar: 'القهوة المصري بتتعمل في الكنكة زي التركي: بن مطحون ناعم جداً ومية وسكر على نار هادية، وبتتقدم بالوش من غير تصفية. السكر بيتحدد قبل التحضير: سادة من غير سكر، عالريحة سكر خفيف، مظبوط متوسط، وزيادة سكر كتير.',
+      en: 'Egyptian coffee (ahwa) is made like Turkish coffee: very finely ground coffee, water and sugar heated slowly in a small pot called a kanaka, then served unfiltered with its foam. You choose the sugar when you order: sada (none), ariha (a little), mazboot (medium) or ziyada (very sweet).',
+    },
+    sections: [
+      { h: { ar: 'تطلبها إزاي؟', en: 'How to order coffee in Egypt' }, p: { ar: 'السكر بيتحط مع البن قبل النار، فلازم تحدده وانت بتطلب: "قهوة سادة"، "عالريحة"، "مظبوط" أو "زيادة". لو أول مرة، ابدأ بمظبوط. وممكن تطلبها "محوجة"، يعني البن عليه حبهان أو توابل.', en: 'The sugar goes in before brewing, so say how sweet you want it: "ahwa sada" (no sugar), "ariha" (a hint), "mazboot" (medium) or "ziyada" (extra sweet). For a first cup, try mazboot. You can also ask for it "mehawega", which means the coffee is blended with cardamom or other spices.' } },
+      { h: { ar: 'مصري ولا تركي؟', en: 'Egyptian or Turkish coffee?' }, p: { ar: 'الطريقة واحدة تقريباً: طحنة زي البودرة، كنكة، ونار هادية. الفرق في الكلام أكتر من التحضير: أسماء السكر، ودرجة التحميص، والتحويجة. علشان كده ناس كتير في مصر بتقول "قهوة تركي" على نفس الفنجان.', en: 'The method is almost the same: a powder-fine grind, a small pot and a low heat. The differences are mostly in the words for sugar, the roast and the spices. That is why many people in Egypt call the same cup "Turkish coffee".' } },
+      { h: { ar: 'إزاي تعملها في البيت؟', en: 'How to make it at home' }, p: { ar: 'لكل فنجان (70–80 مل): مية ساقعة، حوالي 7 جم بن مطحون ناعم جداً، والسكر على ذوقك. قلّب قبل النار، وبعدها سيبها على نار هادية لحد ما الوش يعلى، وشيلها قبل ما تغلي. وزّع الوش على الفناجين، صب، واستنى دقيقة لحد ما البن ينزل تحت.', en: 'For each small cup (70–80 ml): cold water, about 7 g of extra-fine coffee and sugar to taste. Stir before heating, then keep the heat low until the foam rises, and take it off before it boils. Share the foam between the cups, pour, and wait a minute for the grounds to settle. Don’t drink the last sip: that is the grounds.' } },
+      { h: { ar: 'أنهي بن تختار؟', en: 'Which beans to choose' }, p: { ar: 'اختار بن بنكهات شوكولاتة ومكسرات وحموضة هادية، زي كروم أو أمبر. قهوتنا حبوب كاملة ومن غير تحويجة: اطحنها "تركي" عند أي محل بن قريب منك، وضيف حبهان لو بتحبه.', en: 'Pick coffee with chocolate and nut notes and gentle acidity, such as our Chrome or Amber blends. We sell whole beans without spices, so ask a local coffee shop to grind them for Turkish coffee, and add cardamom if you like it.' } },
+    ],
+    faq: [
+      { q: { ar: 'يعني إيه قهوة مظبوط؟', en: 'What does mazboot mean?' }, a: { ar: 'سكر متوسط: لا سادة ولا مسكرة زيادة. وكمية السكر بتختلف شوية من مكان للتاني.', en: 'It means "just right": medium sweet. The exact amount of sugar varies a little from place to place.' } },
+      { q: { ar: 'القهوة المصري بتتصفى؟', en: 'Is Egyptian coffee filtered?' }, a: { ar: 'لأ. البن بينزل في قاع الفنجان، فسيبها دقيقة قبل ما تشرب.', en: 'No. The grounds settle at the bottom of the cup, so let it rest for a minute before drinking.' } },
+      { q: { ar: 'أجيب بن من مصر هدية؟', en: 'Can I take Egyptian-roasted coffee home as a gift?' }, a: { ar: 'أيوه. الحبوب الكاملة في كيس مقفول بتستحمل السفر أحسن من المطحون. راجع قواعد دخول الأكل في البلد اللي مسافرلها.', en: 'Yes. Whole beans in a sealed bag travel better than ground coffee. Check the food rules of the country you are flying to.' } },
+    ],
+    products: ['chrome', 'amber', 'sienna'],
+    updated: '2026-12-25',
+  },
+  {
+    slug: 'cold-brew',
+    emoji: '🧊',
+    title: { ar: 'طريقة عمل الكولد برو في البيت', en: 'How to make cold brew coffee at home' },
+    description: { ar: 'كولد برو بـ 100 جم بن و800 مل مية: الطحنة، والوقت، والتخفيف، والحفظ، وأنهي بن ينفع.', en: 'Cold brew with 100 g of coffee and 800 ml of water: grind, time, diluting, storing, and which beans suit it.' },
+    short: {
+      ar: 'اخلط 100 جم بن مطحون خشن جداً مع 800 مل مية ساقعة، وسيبهم في التلاجة 12–18 ساعة، وبعدين صفّيهم. ده مركّز: خفّفه بنفس الكمية مية أو لبن وتلج.',
+      en: 'Mix 100 g of extra-coarse coffee with 800 ml of cold water, leave it in the fridge for 12–18 hours, then strain it. This makes a concentrate: dilute it with the same amount of water or milk, over ice.',
+    },
+    sections: [
+      { h: { ar: 'الخطوات', en: 'The steps' }, p: { ar: 'حط البن في برطمان نضيف، صب المية وقلّب لحد ما كل البن يتبل. اقفله وسيبه في التلاجة 12–18 ساعة. صفّيه بمصفاة ناعمة وبعدها بفلتر ورق أو قماشة نضيفة.', en: 'Put the coffee in a clean jar, add the water and stir until all the coffee is wet. Close it and leave it in the fridge for 12–18 hours. Strain it through a fine sieve, then through a paper filter or a clean cloth.' } },
+      { h: { ar: 'النسبة', en: 'The ratio' }, p: { ar: 'للمركّز: 1 جم بن لكل 8 جم مية (100 جم لـ 800 مل). لو عايزها جاهزة للشرب من غير تخفيف: 1 لكل 12 تقريباً (70 جم لـ 840 مل). وظبطها على ذوقك المرة الجاية.', en: 'For a concentrate use 1 g of coffee to 8 g of water (100 g to 800 ml). For cold brew you drink without diluting, use about 1 to 12 (70 g to 840 ml). Adjust to taste next time.' } },
+      { h: { ar: 'كولد برو ولا قهوة مثلجة؟', en: 'Cold brew or iced coffee?' }, p: { ar: 'الكولد برو بيتنقع في مية ساقعة ساعات، فطعمه ناعم وحموضته هادية. القهوة المثلجة بتتحضر سخنة وتتصب على تلج، فبتبقى أسرع ونكهاتها أوضح.', en: 'Cold brew steeps in cold water for hours, so it tastes smooth with gentle acidity. Iced coffee is brewed hot and poured over ice, so it is quicker and its flavours are brighter.' } },
+      { h: { ar: 'أنهي بن ينفع؟', en: 'Which beans to use' }, p: { ar: 'نكهات الشوكولاتة والمكسرات زي البرازيل سيرادو أو كروم بتدي كولد برو ناعم وحلو مع اللبن. إثيوبيا جوجي بتدي كوباية أخف وفاكهية، أحلى من غير لبن.', en: 'Chocolate and nut notes, such as Brazil Cerrado or our Chrome blend, make a smooth cold brew that works with milk. Ethiopia Guji makes a lighter, fruity one that is better black.' } },
+    ],
+    faq: [
+      { q: { ar: 'الكولد برو يقعد قد إيه في التلاجة؟', en: 'How long does cold brew keep in the fridge?' }, a: { ar: 'المركّز حوالي أسبوع في إزازة مقفولة بعد التصفية. لو خففته، اشربه في يومين.', en: 'The strained concentrate keeps for about a week in a closed bottle. Once diluted, drink it within two days.' } },
+      { q: { ar: 'ينفع أنقعه بره التلاجة؟', en: 'Can I steep it outside the fridge?' }, a: { ar: 'في حر مصر التلاجة أضمن.', en: 'In Egypt’s heat, the fridge is the safer choice.' } },
+      { q: { ar: 'ليه الكولد برو طالع خفيف؟', en: 'Why is my cold brew weak?' }, a: { ar: 'غالباً البن قليل أو الوقت قصير أو خففته زيادة. زوّد البن الأول قبل ما تطحن أنعم.', en: 'Usually too little coffee, too short a steep, or too much diluting. Add more coffee before you try a finer grind.' } },
+    ],
+    products: ['brazil-red-catuai', 'chrome', 'ethiopia-guji'],
+    updated: '2026-12-25',
+  },
+  {
+    slug: 'brazilian-coffee',
+    emoji: '🇧🇷',
+    title: { ar: 'القهوة البرازيلي: طعمها إيه وتنفع لإيه؟', en: 'Brazilian coffee: what it tastes like and how to brew it' },
+    description: { ar: 'ليه القهوة البرازيلي ناعمة بنكهات مكسرات وشوكولاتة، وإيه اللي يميز سيرادو، وتحضّرها إزاي.', en: 'Why Brazilian coffee is smooth and nutty, what makes the Cerrado region special, and how to brew it.' },
+    short: {
+      ar: 'القهوة البرازيلي غالباً ناعمة، بنكهات مكسرات وشوكولاتة وحلاوة وحموضة منخفضة. علشان كده بتنفع للاسبريسو والموكا والفرنش بريس ومع اللبن.',
+      en: 'Brazilian coffee is usually smooth, with nut and chocolate notes, natural sweetness and low acidity. That makes it an easy choice for espresso, moka pot, French press and milk drinks.',
+    },
+    sections: [
+      { h: { ar: 'ليه طعمها كده؟', en: 'Why it tastes this way' }, p: { ar: 'البرازيل أكبر منتج للبن في العالم. كتير من مزارعها على ارتفاعات أقل من إثيوبيا وكولومبيا، وكتير من البن بينشف جوه الثمرة. ده بيدي حموضة أهدى وقوام أتقل وحلاوة أوضح.', en: 'Brazil is the world’s largest coffee producer. Many of its farms sit lower than those in Ethiopia or Colombia, and much of the coffee dries inside the cherry. Both tend to give gentler acidity, more body and clear sweetness.' } },
+      { h: { ar: 'يعني إيه سيرادو؟', en: 'What is Cerrado?' }, p: { ar: 'سيرادو مينيرو منطقة في ولاية ميناس جيرايس، صيفها ممطر وشتاها ناشف وقت الحصاد، فالبن بينشف كويس. وهي أول منطقة بن في البرازيل تاخد "تسمية منشأ" محمية.', en: 'Cerrado Mineiro is a region in the state of Minas Gerais with wet summers and dry winters. The dry harvest season helps the coffee dry evenly. It was the first coffee region in Brazil to earn a protected Denomination of Origin.' } },
+      { h: { ar: 'البرازيل سيرادو عندنا', en: 'Our Brazil Cerrado' }, p: { ar: 'بنكهات بندق محمص وقصب السكر وعين جمل، بحموضة منخفضة وقوام كريمي. بنبيعها حبوب كاملة 250 جم و1 كجم.', en: 'It has notes of roasted hazelnut, sugar cane and walnut, with low acidity and a creamy body. We sell it as whole beans in 250 g and 1 kg.' } },
+      { h: { ar: 'تحضّرها إزاي؟', en: 'How to brew it' }, p: { ar: 'اسبريسو: 18 جم بن يطلعوا حوالي 36 جم قهوة. فرنش بريس: 30 جم لكل 500 مل و4 دقايق. وفي الكنكة بتدي فنجان ناعم بطحنة ناعمة جداً.', en: 'Espresso: 18 g of coffee for about 36 g in the cup. French press: 30 g per 500 ml for 4 minutes. Ground extra fine, it also makes a smooth Turkish coffee.' } },
+    ],
+    faq: [
+      { q: { ar: 'القهوة البرازيلي تقيلة؟', en: 'Is Brazilian coffee strong?' }, a: { ar: 'قوامها ممتلئ وطعمها ناعم. "تقيلة" بتعتمد أكتر على كمية البن وطريقة التحضير.', en: 'It has a full body and a smooth taste. How strong the cup is depends more on how much coffee you use and how you brew it.' } },
+      { q: { ar: 'تنفع مع اللبن؟', en: 'Is it good with milk?' }, a: { ar: 'أيوه، نكهات المكسرات والحلاوة بتبان كويس مع اللبن.', en: 'Yes. Its nutty sweetness still comes through in milk.' } },
+    ],
+    products: ['brazil-red-catuai'],
+    updated: '2026-12-25',
+  },
+  {
+    slug: 'colombian-coffee',
+    emoji: '🇨🇴',
+    title: { ar: 'القهوة الكولومبي: طعمها إيه ويعني إيه كاستيو؟', en: 'Colombian coffee: what it tastes like and what Castillo means' },
+    description: { ar: 'طعم القهوة الكولومبي، وسلالة كاستيو، ومنطقة فالي ديل كاوكا، وأحسن طرق لتحضيرها.', en: 'How Colombian coffee tastes, what the Castillo variety is, where Valle del Cauca is, and how to brew it.' },
+    short: {
+      ar: 'القهوة الكولومبي غالباً متوازنة: حلاوة كراميل، وفواكه، وحموضة واضحة من غير ما تبقى حادة. بتنفع للفلتر والـ V60 والفرنش بريس، وللاسبريسو لو بتحب الشوت الفاكهي.',
+      en: 'Colombian coffee is usually balanced: caramel sweetness, some fruit, and a clear but gentle acidity. It suits filter, V60 and French press, and espresso if you like a fruitier shot.',
+    },
+    sections: [
+      { h: { ar: 'ليه متوازنة؟', en: 'Why it tastes balanced' }, p: { ar: 'البن الكولومبي أرابيكا بيتزرع على جبال الأنديز. الارتفاع بيخلي الثمرة تستوي على مهلها، فبتجمع حلاوة وحموضة مع بعض. والطعم بيختلف من منطقة للتانية.', en: 'Colombia grows arabica on the slopes of the Andes. At altitude the cherries ripen slowly and build both sweetness and acidity. The taste still changes from one region to the next.' } },
+      { h: { ar: 'يعني إيه كاستيو؟', en: 'What is Castillo?' }, p: { ar: 'كاستيو سلالة بن طوّرها مركز أبحاث القهوة الكولومبي (سينيكافيه) علشان تقاوم مرض صدأ أوراق البن، واتوزعت على المزارعين من 2005. النهارده من أكتر السلالات زراعة في كولومبيا.', en: 'Castillo is a coffee variety developed by Cenicafé, Colombia’s coffee research centre, to resist coffee leaf rust. It was released to farmers in 2005 and is now one of the most widely planted varieties in the country.' } },
+      { h: { ar: 'كولومبيا كاستيو عندنا', en: 'Our Colombia Castillo' }, p: { ar: 'من فالي ديل كاوكا في غرب كولومبيا، بنكهات فواكه استوائية وكراميل باللبن ويوسفي ولمسة خشب البلوط. يعني أقرب للفواكه من البرازيلي.', en: 'It comes from Valle del Cauca in western Colombia, with notes of tropical fruit, milk caramel, tangerine and a touch of oak, so it is fruitier than our Brazilian coffee.' } },
+      { h: { ar: 'تحضّرها إزاي؟', en: 'How to brew it' }, p: { ar: 'V60: 15 جم بن لـ 250 مل مية بحرارة 92–96 درجة، في 2:30–3:30 دقيقة. فرنش بريس: 30 جم لـ 500 مل و4 دقايق لو عايز قوام أكتر.', en: 'V60: 15 g of coffee to 250 ml of water at 92–96°C, in 2:30–3:30 minutes. French press: 30 g to 500 ml for 4 minutes if you want more body.' } },
+    ],
+    faq: [
+      { q: { ar: 'كولومبي ولا برازيلي؟', en: 'Colombian or Brazilian coffee?' }, a: { ar: 'كولومبي لو بتحب الفواكه وبتشرب فلتر. برازيلي لو بتحب المكسرات والحموضة القليلة أو بتشربها باللبن.', en: 'Colombian if you like some fruit and brew filter. Brazilian if you prefer nutty, low-acidity coffee or drink it with milk.' } },
+      { q: { ar: 'تنفع للاسبريسو؟', en: 'Is it good for espresso?' }, a: { ar: 'أيوه، بس الشوت هيطلع فاكهي أكتر وممكن يحتاج ضبط للطحنة.', en: 'Yes, but the shot will be fruitier and you may need to adjust the grind.' } },
+    ],
+    products: ['colombia-castillo'],
+    updated: '2026-12-25',
+  },
 ];
 
 const BY_NICHE: Record<string, Guide[]> = { coffee: COFFEE };

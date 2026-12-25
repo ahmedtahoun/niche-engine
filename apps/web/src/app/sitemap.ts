@@ -14,10 +14,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cfg = niches[nicheForHost((await headers()).get('host'), Object.keys(niches))];
   if (!cfg) return [];
   const cat = await catalog();
-  const entry = (path: string, priority: number, lastModified?: string) => ({
-    url: siteUrl(cfg, path), priority, ...(lastModified ? { lastModified } : {}),
+  // One entry per language, each listing both (what Google asks for): the English pages are found on their own too.
+  const entry = (path: string, priority: number, lastModified?: string) => (['ar', 'en'] as const).map((lang) => ({
+    url: siteUrl(cfg, path, lang), priority, ...(lastModified ? { lastModified } : {}),
     alternates: { languages: { ar: siteUrl(cfg, path, 'ar'), en: siteUrl(cfg, path, 'en') } },
-  });
+  }));
   return [
     entry('/', 1),
     ...cat.productsOf(cfg.id).map((p) => entry(`/p/${p.slug}`, 0.8, p.priceConfirmedAt)),
@@ -29,5 +30,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(cfg.acceptsSellers !== false ? [entry('/sell', 0.4)] : []),
     ...(cfg.returnsPolicy === 'coffee' ? [entry('/returns', 0.3)] : []),
     ...(hasPolicyPages(cfg) ? ['/shipping', '/privacy', '/terms'].map((p) => entry(p, 0.3)) : []),
-  ];
+  ].flat();
 }

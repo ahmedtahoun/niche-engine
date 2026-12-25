@@ -17,8 +17,11 @@ export async function generateMetadata({ params }: { params: Promise<{ niche: st
   const bv = cfg && (await catalog()).bundleView(cfg, id);
   if (!cfg || !bv) return {};
   const s = await speaker(cfg);
-  const title = s.bundle(bv.bundle);
-  const description = `${bv.parts.map((p) => s.product(p.product)).join(' + ')} · ${s.egp(bv.price)} ${s.en ? 'instead of' : 'بدل'} ${s.egp(bv.fullPrice)}`;
+  const title = s.en ? `${s.bundle(bv.bundle)} in Egypt` : s.bundle(bv.bundle);
+  const names = bv.parts.map((p) => s.product(p.product));
+  const description = s.en
+    ? `Try ${names.join(', ')} in one box: ${s.egp(bv.price)} instead of ${s.egp(bv.fullPrice)}. Whole beans, delivered across Egypt with cash on delivery.`
+    : `${names.join(' + ')} · ${s.egp(bv.price)} بدل ${s.egp(bv.fullPrice)}`;
   return pageMeta(cfg, s.lang, `/b/${id}`, { title, description, ...(bv.bundle.image ? { image: bv.bundle.image } : {}) });
 }
 

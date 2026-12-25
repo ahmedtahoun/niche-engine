@@ -13,7 +13,7 @@ import { speaker } from '@/lib/lang';
 import { getNiche } from '@/lib/niches';
 import { jsonLd, pageMeta, siteUrl, waLink } from '@/lib/site';
 import { PAGE_SIZES, responsive } from '@/lib/img';
-import { productJsonLd, seoTitle, variantByGrams } from '@/lib/product-ld';
+import { productJsonLd, seoDescription, seoTitle, variantByGrams } from '@/lib/product-ld';
 import { ratingOf } from '@/lib/types';
 
 type P = { params: Promise<{ niche: string; slug: string }>; searchParams: Promise<{ weight?: string }> };
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const cfg = getNiche(niche);
   if (!p || !cfg) return {};
   const s = await speaker(cfg);
-  return pageMeta(cfg, s.lang, `/p/${p.slug}`, { title: seoTitle(cfg, p, s), description: s.lead(p), image: p.images?.[0] });
+  return pageMeta(cfg, s.lang, `/p/${p.slug}`, { title: seoTitle(cfg, p, s), description: seoDescription(cfg, p, s), image: p.images?.[0] });
 }
 
 const SIZE_CHART = [['1', '135', '56'], ['2', '140', '58'], ['3', '145', '61'], ['4', '150', '64']];

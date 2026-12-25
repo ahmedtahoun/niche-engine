@@ -169,11 +169,44 @@ export async function createDelivery(input: DeliveryInput): Promise<DeliveryResu
   return { deliveryId: String(d._id ?? d.trackingNumber), tracking: String(d.trackingNumber), state: Number(d.state?.code ?? 10) };
 }
 
-/** Latest state of one shipment (for the sync when a webhook was missed). */
-export async function viewDelivery(niche: string, tracking: string): Promise<{ state: number; note: string }> {
-  const res = await request<{ data?: { state?: { code?: number; exception?: { reason?: string } }; exceptionReason?: string } }>('GET', `/deliveries/business/${encodeURIComponent(tracking)}`, { niche });
-  const d = res.data ?? {};
-  return { state: Number(d.state?.code ?? 0), note: String(d.state?.exception?.reason ?? d.exceptionReason ?? '') };
+interface RawDelivery {
+  _id?: string; trackingNumber?: string | number; businessReference?: string; cod?: number; shipmentFees?: number; createdAt?: string;
+  state?: { code?: number; exception?: { reason?: string } }; exceptionReason?: string; receiver?: { phone?: string };
+}
+
+/** A shipment as Bosta has it. `fee` is what Bosta charges, VAT included; undefined when Bosta didn't say. */
+export interface DeliveryView { deliveryId: string; tracking: string; reference: string; phone: string; cod: number; state: number; note: string; fee?: number; madeAt?: string }
+
+/** Bosta reports its fees before VAT (its dashboard adds 14%). */
+const VAT = 1.14;
+
+function toView(d: RawDelivery): DeliveryView {
+  const made = Date.parse(d.createdAt ?? ''), fee = Number(d.shipmentFees);
+  return {
+    deliveryId: String(d._id ?? d.trackingNumber ?? ''), tracking: String(d.trackingNumber ?? ''), reference: String(d.businessReference ?? ''),
+    phone: `0${String(d.receiver?.phone ?? '').replace(/\D/g, '').slice(-10)}`, cod: Number(d.cod ?? 0) || 0,
+    state: Number(d.state?.code ?? 0), note: String(d.state?.exception?.reason ?? d.exceptionReason ?? ''),
+    ...(d.shipmentFees !== undefined && Number.isFinite(fee) ? { fee: Math.round(fee * VAT * 100) / 100 } : {}),
+    ...(Number.isFinite(made) ? { madeAt: new Date(made).toISOString() } : {}),
+  };
+}
+
+/** Latest state and charges of one shipment (for the sync when a webhook was missed, and the money page). */
+export async function viewDelivery(niche: string, tracking: string): Promise<DeliveryView> {
+  const res = await request<{ data?: RawDelivery }>('GET', `/deliveries/business/${encodeURIComponent(tracking)}`, { niche });
+  return toView({ trackingNumber: tracking, ...(res.data ?? {}) });
+}
+
+/** The account's shipments, last changed first (no charges in this list). Stops at `since` or after `pages` pages of 50. */
+export async function listDeliveries(niche: string, since: string, pages = 4): Promise<DeliveryView[]> {
+  const out: DeliveryView[] = [];
+  for (let page = 1; page <= pages; page++) {
+    const res = await request<{ data?: { deliveries?: RawDelivery[] } }>('POST', '/deliveries/search', { niche, body: { stateCodes: [], limit: 50, page, sortBy: '-updatedAt' } });
+    const got = (res.data?.deliveries ?? []).map(toView);
+    out.push(...got);
+    if (got.length < 50 || got.every((d) => (d.madeAt ?? '') < since)) break;
+  }
+  return out.filter((d) => d.tracking);
 }
 
 /** Waybill PDF as base64, or null (demo mode or Bosta had none). A6 label, Arabic. */

@@ -26,6 +26,8 @@ import { connectWebhook } from '@/lib/telegram-setup';
 import { reminderWaLink } from '@/lib/abandoned';
 import { followUpLink, markSent, stopReminders, type FollowUpKind } from '@/lib/followups';
 import { customerKey } from '@/lib/session';
+import { pullFromBosta, setTracking } from '@/lib/bosta-link';
+import { COSTS_KEY, parseCosts, type Cost } from '@/lib/money-report';
 
 async function guard() {
   if (!(await isAdmin())) redirect('/admin/login');
@@ -133,6 +135,59 @@ export async function syncBostaNow() {
   await guard();
   await syncOpenShipments(200);
   done();
+}
+
+// ---------- money ----------
+const moneyUrl = (niche: string, msg: string) => `/admin/money?niche=${niche}&msg=${encodeURIComponent(msg.slice(0, 300))}`;
+
+/** Finds missing Bosta numbers and reads what Bosta charged, a few orders per click. */
+export async function pullBostaCharges(niche: string) {
+  await guard();
+  if (!getNiche(niche)) return;
+  let msg: string;
+  try {
+    const r = await pullFromBosta(niche);
+    msg = r.error ? `Bosta: ${r.error}` : `Read ${r.charges} charges, found ${r.linked} missing Bosta numbers.${r.left ? ` ${r.left} left: click again.` : ' All up to date.'}`;
+  } catch (e) { msg = `Could not update: ${(e as Error).message}`; }
+  done();
+  redirect(moneyUrl(niche, msg));
+}
+
+export async function saveTracking(id: number, form: FormData) {
+  await guard();
+  const o = await orderById(id);
+  if (!o) return;
+  const problem = await setTracking(o, String(form.get('tracking') ?? '').replace(/\s/g, ''));
+  done();
+  redirect(moneyUrl(o.niche, problem ? `#${id}: ${problem}` : `#${id} saved.`));
+}
+
+export async function addCost(niche: string, form: FormData) {
+  await guard();
+  if (!getNiche(niche)) return;
+  const kind = form.get('kind') === 'package' ? 'package' as const : 'other' as const;
+  const date = String(form.get('date') ?? ''), until = String(form.get('until') ?? '');
+  const amount = Number(form.get('amount')), orders = Math.floor(Number(form.get('orders')));
+  const isDay = (x: string) => /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x));
+  if (!isDay(date) || !(amount > 0 && amount <= 1_000_000)) redirect(moneyUrl(niche, 'Fill in the date and the amount.'));
+  if (kind === 'package' && !(orders >= 1 && orders <= 10_000)) redirect(moneyUrl(niche, 'How many orders does the package cover?'));
+  const c: Cost = {
+    id: crypto.randomUUID(), date, kind, amount: Math.round(amount * 100) / 100,
+    label: String(form.get('label') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || (kind === 'package' ? 'Bosta package' : 'Other cost'),
+    ...(kind === 'package' ? { orders, ...(isDay(until) && until >= date ? { until } : {}) } : {}),
+  };
+  const list = parseCosts(await store().getKv(COSTS_KEY(niche)));
+  await store().setKv(COSTS_KEY(niche), JSON.stringify([...list, c].slice(-500)));
+  done();
+  redirect(moneyUrl(niche, 'Cost added.'));
+}
+
+export async function removeCost(niche: string, id: string) {
+  await guard();
+  const list = parseCosts(await store().getKv(COSTS_KEY(niche)));
+  await store().setKv(COSTS_KEY(niche), JSON.stringify(list.filter((c) => c.id !== id)));
+  done();
+  redirect(moneyUrl(niche, 'Cost removed.'));
 }
 
 export async function clearAttention(id: number) {

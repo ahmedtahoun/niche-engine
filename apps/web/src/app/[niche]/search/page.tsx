@@ -5,7 +5,9 @@ import { catalog, type PriceBand, type SortKey } from '@/lib/catalog';
 import { speaker } from '@/lib/lang';
 import { getNiche } from '@/lib/niches';
 
-export async function generateMetadata() { return { title: (await speaker()).t('nav.search') }; }
+// Every mix of words, category, sort and price is its own address with nearly the same list, so search
+// engines skip these pages but still follow the links to the products.
+export async function generateMetadata() { return { title: (await speaker()).t('nav.search'), robots: { index: false, follow: true } }; }
 
 const SORTS: SortKey[] = ['best', 'low', 'high', 'rating'];
 const BANDS: Exclude<PriceBand, 'all'>[] = ['lt300', 'mid', 'gt900'];

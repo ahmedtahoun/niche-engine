@@ -37,7 +37,7 @@ export default async function Home({ params }: P) {
   const faq = (cfg.homeFaq ?? []).map((f) => ({ q: text(f.q), a: fill(text(f.a)) }));
   const structured = [
     { '@context': 'https://schema.org', '@type': 'OnlineStore', name: cfg.brand.nameEn, alternateName: cfg.brand.nameAr, url: siteUrl(cfg), description: cfg.brand.description?.en, ...(cfg.brand.logo ? { logo: `${origin(cfg)}${cfg.brand.icon ?? cfg.brand.logo}` } : {}), areaServed: 'EG', currenciesAccepted: 'EGP', paymentAccepted: 'Cash on delivery, InstaPay', ...(cfg.brand.crNumber ? { identifier: { '@type': 'PropertyValue', propertyID: 'Commercial Register (Egypt)', value: cfg.brand.crNumber } } : {}), ...(cfg.brand.whatsapp ? { telephone: intlPhone(cfg.brand.whatsapp), contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: intlPhone(cfg.brand.whatsapp), availableLanguage: ['ar', 'en'] } } : {}) },
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.brand.nameEn, url: siteUrl(cfg), inLanguage: ['ar', 'en'], potentialAction: { '@type': 'SearchAction', target: `${siteUrl(cfg, '/search')}?q={q}`, 'query-input': 'required name=q' } },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.brand.nameEn, url: siteUrl(cfg), inLanguage: ['ar', 'en'] },
     ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: s.lang, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
   ];
   // Real reviews only (from delivered orders, typed in the admin); the section stays hidden until there are some.

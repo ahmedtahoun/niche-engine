@@ -139,7 +139,7 @@ export interface NicheConfig {
   freeShippingOverEgp?: number;
   /** Cart hint while under the free-shipping line: when the gap is at most unitEgp, say e.g. "about 1 more bag". */
   /** Reorder reminders (admin → Follow-ups): how much of the product one customer uses a day. */
-  reorder?: { gramsPerDay: number };
+  reorder?: { gramsPerDay: number; /** Promo code offered in the messages after a delivery; must be in `promos`. */ offerCode?: string };
   freeShippingHint?: { unitEgp: number; ar: string; en: string };
   risk: {
     depositAboveEgp: number;

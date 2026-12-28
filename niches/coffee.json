@@ -180,7 +180,8 @@
   ],
   "reorderTrigger": "2 days before the bag runs out: weight_g / reorder.gramsPerDay",
   "reorder": {
-    "gramsPerDay": 20
+    "gramsPerDay": 20,
+    "offerCode": "ROAST10"
   },
   "homeEyebrow": {
     "ar": "🎁 أول مرة؟ ابدأ من هنا",

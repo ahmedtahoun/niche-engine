@@ -1,5 +1,5 @@
 // Follow-ups after a delivery (admin → Follow-ups). Two messages a person sends from WhatsApp Business:
-//  - "how was the coffee?" a few days after delivery, once per order
+//  - "did you like it?" with the store's discount code, a few days after delivery, once per order
 //  - "running low?" when the bag should be nearly finished, once per order, with a link that refills the cart
 // Only customers whose latest order was delivered; never one who refused a delivery or has a newer order.
 // What was sent is remembered in the small settings table (site_kv), so no migration is needed.
@@ -99,16 +99,36 @@ function coffees(o: Order, products: Product[], lang: 'ar' | 'en') {
   return names.length > 2 ? null : names.join(lang === 'en' ? ' and ' : ' و');
 }
 
+/** The discount the messages offer: the store's own live code, never one that has conditions the message doesn't say. */
+function offerOf(cfg: NicheConfig) {
+  const p = cfg.promos.find((x) => x.code === cfg.reorder?.offerCode);
+  return p && p.kind === 'percent' && !p.firstOrderOnly && !p.minOrderEgp ? { code: p.code, pct: Math.round(p.value * 100), bagsOnly: Boolean(p.excludeBundles) } : null;
+}
+
 export function followUpText(f: Pick<FollowUp, 'kind' | 'order'>, cfg: NicheConfig, products: Product[], lang: 'ar' | 'en' = 'ar') {
   const first = f.order.customer.name.trim().split(/\s+/)[0] ?? '';
   const names = coffees(f.order, products, lang);
-  if (f.kind === 'review') return lang === 'en'
-    ? `Hi${first ? ` ${first}` : ''} 👋 This is ${cfg.brand.nameEn}. How did you find ${names ?? 'the coffee'}? A sentence or two and a rating out of 5 would help us, good or bad. If you're happy for us to show it on our site with your first name, just say so.`
-    : `أهلاً${first ? ` ${first}` : ''} 👋 معاك ${cfg.brand.nameAr}. إيه رأيك في ${names ?? 'القهوة'}؟ جملة أو اتنين وتقييم من 5 هيفرقوا معانا، حلو أو وحش. ولو موافق ننشر رأيك على الموقع باسمك الأول، قولنا.`;
-  const link = siteUrl(cfg, `/cart?again=${againToken(f.order.id)}`, lang);
-  return lang === 'en'
-    ? `Hi${first ? ` ${first}` : ''} 👋 This is ${cfg.brand.nameEn}. Your ${names ?? 'coffee'} may be running low. If you'd like the same again, your cart is ready here: ${link}\nIf you'd rather not get these reminders, just tell us and we'll stop.`
-    : `أهلاً${first ? ` ${first}` : ''} 👋 معاك ${cfg.brand.nameAr}. يمكن ${names ?? 'القهوة'} قربت تخلص عندك. لو حابب نفس الطلب تاني، سلتك جاهزة هنا: ${link}\nولو مش حابب نبعتلك تذكير، قولنا وهنوقفه.`;
+  const en = lang === 'en', offer = offerOf(cfg);
+  const hello = en ? `Hi${first ? ` ${first}` : ''}, this is ${cfg.brand.nameEn} ☕` : `أهلاً${first ? ` ${first}` : ''}، معاك ${cfg.brand.nameAr} ☕`;
+  if (f.kind === 'review') return [
+    hello,
+    en ? `How did you like ${names ?? 'the coffee'}?` : `${names ?? 'القهوة'} طلعت على ذوقك؟`,
+    offer
+      ? en ? `For your next order, ${offer.pct}% off${offer.bagsOnly ? ' any bag' : ''} with the code ${offer.code}:` : `ولطلبك الجاي، خصم ${offer.pct}%${offer.bagsOnly ? ' على أي كيس' : ''} بكود ${offer.code}:`
+      : en ? 'All our coffees are here:' : 'وكل قهواتنا هنا:',
+    siteUrl(cfg, '/', lang),
+  ].join('\n');
+  // A box alone gets no discount from a code that leaves boxes out: don't promise it.
+  const off = offer && (!offer.bagsOnly || f.order.cart.some((l) => l.kind === 'item')) ? offer : null;
+  return [
+    hello,
+    en ? `Your ${names ?? 'coffee'} may be running low.` : `يمكن ${names ?? 'القهوة'} قربت تخلص عندك.`,
+    off
+      ? en ? `Your last order is ready in the cart, with ${off.pct}% off${off.bagsOnly ? ' the bags' : ''} using the code ${off.code}:` : `نفس طلبك جاهز في السلة، ومع كود ${off.code} خصم ${off.pct}%${off.bagsOnly ? ' على الأكياس' : ''}:`
+      : en ? 'Your last order is ready in the cart:' : 'نفس طلبك جاهز في السلة:',
+    siteUrl(cfg, `/cart?again=${againToken(f.order.id)}`, lang),
+    en ? "Prefer no reminders? Tell us and we'll stop." : 'لو التذكير مش مناسب، قولنا وهنوقفه.',
+  ].join('\n');
 }
 export const followUpLink = (f: Pick<FollowUp, 'kind' | 'order'>, cfg: NicheConfig, products: Product[], lang: 'ar' | 'en' = 'ar') => waLink(f.order.customer.phone, followUpText(f, cfg, products, lang));
 

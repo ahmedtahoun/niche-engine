@@ -45,7 +45,7 @@ export default async function FollowUps({ searchParams }: { searchParams: Promis
         <NicheTabs base="/admin/followups" current={niche} />
       </div>
       {list('reorder', 'Coffee running low', 'counted from the weight they bought · the link refills their cart', 'Nobody is due for a reorder message today.')}
-      {list('review', 'Ask how it was', '3 days after delivery · when they reply, open the order and save the review', 'Nobody to ask for a review today.')}
+      {list('review', 'Ask how it was', '3 days after delivery, with the discount code · before you save their words as a review, ask if you may show them on the site', 'Nobody to ask for a review today.')}
     </>
   );
 }

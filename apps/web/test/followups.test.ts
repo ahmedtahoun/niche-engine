@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { againToken, followUps, followUpText, markSent, readAgain, reorderDay, sentOf, stopped, stopReminders, type Sent } from '../src/lib/followups.ts';
 import { getNiche } from '../src/lib/niches.ts';
 import type { Order } from '../src/lib/orders.ts';
+import { waLink } from '../src/lib/site.ts';
 import { suggest, type Suggestable } from '../src/lib/suggest.ts';
 import type { Product } from '../src/lib/types.ts';
 import { freshStore } from './helpers.ts';
@@ -48,10 +49,31 @@ test('nobody is messaged who refused a delivery or has a newer order', () => {
 test('messages: first name, coffee, cart link in the right language, a way to stop', () => {
   const f = { kind: 'reorder' as const, order: order(7, 11) };
   const ar = followUpText(f, cfg, [product()]), en = followUpText(f, cfg, [product()], 'en');
-  assert.match(ar, /أهلاً منى .*قهوة أمبر بلند/s); assert.match(ar, /هنوقفه/);
+  assert.match(ar, /أهلاً منى،.*قهوة أمبر بلند/s); assert.match(ar, /هنوقفه/);
   assert.match(en, /Amber Blend/); assert.match(en, /we'll stop/); assert.match(en, /lang=en/);
   assert.ok(ar.includes(`again=${againToken(7)}`));
   assert.ok(!/again=/.test(followUpText({ ...f, kind: 'review' }, cfg, [product()])));
+});
+
+test('messages offer the real code, and never promise it on a box alone', () => {
+  const o = (cart: unknown[]) => order(7, 11, { cart } as Partial<Order>);
+  const bag = { kind: 'item', slug: 'amber', variant: '250 جم', qty: 1 }, box = { kind: 'bundle', id: 'discovery', variant: 'x', qty: 1 };
+  const promo = cfg.promos.find((p) => p.code === cfg.reorder!.offerCode)!;
+  assert.ok(promo, 'the offered code exists');
+  const text = (kind: 'review' | 'reorder', cart: unknown[], c = cfg) => followUpText({ kind, order: o(cart) }, c, [product()]);
+  assert.match(text('review', [box]), /خصم 10% على أي كيس بكود ROAST10:\nhttps:\/\/cairoroast\.com/);
+  assert.match(text('reorder', [bag]), /ROAST10/);
+  assert.doesNotMatch(text('reorder', [box]), /ROAST10|خصم/);
+  assert.doesNotMatch(text('review', [bag], { ...cfg, promos: [] }), /خصم|undefined/);
+});
+
+test('WhatsApp links carry no emoji that turns into a black question mark', () => {
+  const sent = (t: string) => new URL(waLink('01001112223', t)).searchParams.get('text');
+  assert.equal(sent('أهلاً منى 👋 معاك محمصة القاهرة ☕\nشكراً 🤍'), 'أهلاً منى معاك محمصة القاهرة ☕\nشكراً');
+  for (const kind of ['review', 'reorder'] as const) for (const lang of ['ar', 'en'] as const) {
+    const t = followUpText({ kind, order: order(7, 11) }, cfg, [product()], lang);
+    assert.equal(sent(t), t, 'what the admin shows is what is sent');
+  }
 });
 
 test('the "same again" link is signed', () => {
